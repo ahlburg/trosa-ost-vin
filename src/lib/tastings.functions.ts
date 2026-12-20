@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getSupabaseConfig } from "@/integrations/supabase/config";
+import { sendBookingEmails } from "@/lib/booking-email";
 import { bookingInputSchema, tastingInputSchema } from "@/lib/tasting-schemas";
 
 type TypedSupabase = SupabaseClient<Database>;
@@ -64,6 +65,23 @@ export const bookTasting = createServerFn({ method: "POST" })
         return { ok: false as const, error: "Provningen är inte längre bokningsbar." };
       }
       return { ok: false as const, error: "Bokningen kunde inte genomföras. Kontrollera uppgifterna och försök igen." };
+    }
+
+    // Mejl är en bonus: fel här får aldrig förstöra en lyckad bokning.
+    try {
+      const { data: upcoming } = await supabase.rpc("list_upcoming_tastings");
+      const tasting = upcoming?.find((t) => t.id === data.tastingId);
+      if (tasting) {
+        await sendBookingEmails({
+          guestName: data.guestName,
+          guestEmail: data.guestEmail,
+          partySize: data.partySize,
+          tastingTitle: tasting.title,
+          startsAt: tasting.starts_at,
+        });
+      }
+    } catch (err) {
+      console.error("[mejl] Oväntat fel:", err instanceof Error ? err.message : err);
     }
 
     return { ok: true as const, bookingId };

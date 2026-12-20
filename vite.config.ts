@@ -27,7 +27,7 @@ export default defineConfig(({ command }) => ({
       },
     }),
     ...(command === "build"
-      ? [nitro({ defaultPreset: "cloudflare-module", ...(preset ? { preset } : {}), cloudflare: { nodeCompat: true, deployConfig: true } })]
+      ? [nitro({ defaultPreset: "cloudflare-module", ...(preset ? { preset } : {}), cloudflare: { nodeCompat: true, deployConfig: true, wrangler: { keep_vars: true } } })]
       : []),
     viteReact(),
   ],
