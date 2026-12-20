@@ -28,3 +28,28 @@ describe("bokningsmejl", () => {
     expect(escapeHtml("<&>")).toBe("&lt;&amp;&gt;");
   });
 });
+
+describe("sendBookingEmails", () => {
+  it("skickar två mejl till Resend när nyckeln finns, och inga utan nyckel", async () => {
+    const { sendBookingEmails } = await import("@/lib/booking-email");
+    const calls: { url: string; body: { to: string[] } }[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: { body: string }) => {
+      calls.push({ url, body: JSON.parse(init.body) });
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+    try {
+      delete process.env["RESEND_API_KEY"];
+      await sendBookingEmails(booking);
+      expect(calls).toHaveLength(0);
+
+      process.env["RESEND_API_KEY"] = "re_test";
+      await sendBookingEmails(booking);
+      expect(calls.map((c) => c.url)).toEqual(Array(2).fill("https://api.resend.com/emails"));
+      expect(calls.flatMap((c) => c.body.to).sort()).toEqual(["anna@example.com", "vin@henrikahlberg.com"]);
+    } finally {
+      globalThis.fetch = original;
+      delete process.env["RESEND_API_KEY"];
+    }
+  });
+});

@@ -54,8 +54,22 @@ export function buildOwnerMail(b: BookingMail) {
   };
 }
 
+// På Cloudflare Workers ligger hemligheter i bindningen "env". Vi provar process.env först
+// (lokalt och i Node) och sedan Workers-bindningen.
+async function getResendKey(): Promise<string | undefined> {
+  const fromProcess = typeof process !== "undefined" ? process.env["RESEND_API_KEY"] : undefined;
+  if (fromProcess) return fromProcess;
+  try {
+    const specifier = "cloudflare:workers"; // variabel så att bundlern inte försöker lösa den
+    const workers = (await import(/* @vite-ignore */ specifier)) as { env?: Record<string, string | undefined> };
+    return workers.env?.["RESEND_API_KEY"];
+  } catch {
+    return undefined;
+  }
+}
+
 export async function sendBookingEmails(b: BookingMail): Promise<void> {
-  const apiKey = typeof process !== "undefined" ? process.env["RESEND_API_KEY"] : undefined;
+  const apiKey = await getResendKey();
   if (!apiKey) {
     console.warn("[mejl] RESEND_API_KEY saknas, bokningsmejl skickas inte.");
     return;
