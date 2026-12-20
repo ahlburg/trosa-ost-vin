@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,6 @@ const nav = [
   { to: "/", label: "Hem" },
   { to: "/meny", label: "Meny" },
   { to: "/vinlista", label: "Vinlista" },
-  { to: "/provningar", label: "Kommande provningar" },
   { to: "/presentkort", label: "Presentkort" },
   { to: "/om-oss", label: "Om oss" },
   { to: "/besok", label: "Besök" },
@@ -35,26 +34,30 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
             Trosa Ost <em>&amp;</em> Vin
           </Link>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <nav aria-label="Huvudmeny" className="flex flex-wrap gap-x-5 gap-y-2 text-sm uppercase tracking-widest">
-              {nav.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="text-muted-foreground hover:text-primary"
-                  activeProps={{ className: "text-primary" }}
-                  activeOptions={{ exact: true }}
-                >
-                  {item.label}
-                </Link>
+            <nav aria-label="Huvudmeny" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium uppercase tracking-widest">
+              {nav.map((item, index) => (
+                <Fragment key={item.to}>
+                  {index > 0 && <span aria-hidden="true" className="hidden h-4 w-px bg-border lg:block" />}
+                  <Link
+                    to={item.to}
+                    className="border-b-2 border-transparent pb-1 text-foreground hover:text-primary data-[status=active]:border-primary data-[status=active]:text-primary"
+                    activeOptions={{ exact: true }}
+                  >
+                    {item.label}
+                  </Link>
+                </Fragment>
               ))}
             </nav>
+            <Button asChild size="sm" className="uppercase tracking-widest">
+              <Link to="/provningar">Provningar</Link>
+            </Button>
             {user ? (
               <div className="flex items-center gap-2">
                 <Button asChild variant="outline" size="sm">
-                  <Link to="/admin/provningar">Provningar</Link>
+                  <Link to="/admin/provningar">Hantera provningar</Link>
                 </Button>
                 <Button asChild variant="outline" size="sm">
-                  <Link to="/admin/vin">Viner</Link>
+                  <Link to="/admin/vin">Hantera viner</Link>
                 </Button>
                 <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>Logga ut</Button>
               </div>
