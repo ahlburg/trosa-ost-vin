@@ -2,9 +2,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
+import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { SOCIAL_LINKS } from "@/lib/site";
+
+const SOCIAL_ICONS = { Instagram: FaInstagram, Facebook: FaFacebookF, TikTok: FaTiktok } as const;
 
 const nav = [
   { to: "/", label: "Hem" },
@@ -71,7 +75,27 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
       <main className="flex-1">{children}</main>
       <footer className="bg-ink text-ink-foreground">
         <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 text-sm sm:grid-cols-3">
-          <p className="font-display text-xl">Trosa Ost &amp; Vin</p>
+          <div>
+            <p className="font-display text-xl">Trosa Ost &amp; Vin</p>
+            <ul className="mt-4 flex gap-3" aria-label="Sociala medier">
+              {SOCIAL_LINKS.map(({ name, href }) => {
+                const Icon = SOCIAL_ICONS[name];
+                return (
+                  <li key={name}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${name} (öppnas i ny flik)`}
+                      className="flex size-9 items-center justify-center rounded-full border border-ink-foreground/40 text-ink-foreground/80 transition-colors hover:border-ink-foreground hover:bg-ink-foreground/15 hover:text-ink-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-foreground"
+                    >
+                      <Icon aria-hidden="true" className="size-4" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
           <p>Östra Långgatan 26<br />619 30 Trosa<br />070-913 11 04</p>
           <p>Ons 11–18<br />Tor–lör 11–21<br />Sön–tis stängt</p>
         </div>
