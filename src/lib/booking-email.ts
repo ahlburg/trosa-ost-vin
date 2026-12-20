@@ -1,6 +1,8 @@
 // Bokningsmejl via Resend (https://resend.com). Anropas efter att bokningen sparats.
 // Om RESEND_API_KEY saknas hoppas mejlen över, och bokningen påverkas aldrig av mejlfel.
 
+import { TABLE_SITTING_MINUTES, VENUE, buildIcs, googleCalendarUrl, toBase64, type CalendarEvent } from "@/lib/calendar-invite";
+
 const FROM = "Trosa Ost & Vin <info@henrikahlberg.com>";
 const OWNER = "vin@henrikahlberg.com";
 
@@ -68,7 +70,15 @@ async function getResendKey(): Promise<string | undefined> {
   }
 }
 
-type Mail = { from: string; to: string[]; reply_to: string; subject: string; text: string; html: string };
+type Mail = {
+  from: string;
+  to: string[];
+  reply_to: string;
+  subject: string;
+  text: string;
+  html: string;
+  attachments?: { filename: string; content: string; content_type: string }[];
+};
 
 async function sendMails(messages: Mail[]): Promise<void> {
   const apiKey = await getResendKey();
@@ -100,6 +110,7 @@ export async function sendBookingEmails(b: BookingMail): Promise<void> {
 const TABLE_OWNER = "bokning@henrikahlberg.com";
 
 export type TableBookingMail = {
+  bookingId?: string;
   guestName: string;
   guestEmail: string;
   partySize: number;
@@ -115,21 +126,36 @@ export function buildTableGuestMail(b: TableBookingMail): Mail {
     to: [b.guestEmail],
     reply_to: TABLE_OWNER,
     subject: `Bordsbokning ${when}`,
-    text: `Hej ${b.guestName}!\n\nVi har bokat bord för ${people}, ${when}.\n\nVälkommen till Trosa Ost & Vin på Trosa torg!\nSvara på det här mejlet om du behöver ändra eller avboka.`,
-    html: `<p>Hej ${escapeHtml(b.guestName)}!</p><p>Vi har bokat bord för <strong>${people}</strong>, <strong>${escapeHtml(when)}</strong>.</p><p>Välkommen till Trosa Ost &amp; Vin på Trosa torg!<br>Svara på det här mejlet om du behöver ändra eller avboka.</p>`,
+    text: `Hej ${b.guestName}!\n\nVi har bokat bord för ${people}, ${when}.\n\nVälkommen till Trosa Ost & Vin på Östra Långgatan 26 i Trosa!\nSvara på det här mejlet om du behöver ändra eller avboka.`,
+    html: `<p>Hej ${escapeHtml(b.guestName)}!</p><p>Vi har bokat bord för <strong>${people}</strong>, <strong>${escapeHtml(when)}</strong>.</p><p>Välkommen till Trosa Ost &amp; Vin på Östra Långgatan 26 i Trosa!<br>Svara på det här mejlet om du behöver ändra eller avboka.</p>`,
+  };
+}
+
+export function tableCalendarEvent(b: TableBookingMail): CalendarEvent {
+  const people = b.partySize === 1 ? "1 person" : `${b.partySize} personer`;
+  return {
+    uid: b.bookingId ?? `${b.startsAt}-${b.guestEmail}`,
+    startsAt: b.startsAt,
+    title: `Bord: ${b.guestName}, ${people}`,
+    description: [`${b.guestName} <${b.guestEmail}>`, people, b.comment ? `Meddelande: ${b.comment}` : ""].filter(Boolean).join("\n"),
+    location: VENUE,
+    durationMinutes: TABLE_SITTING_MINUTES,
   };
 }
 
 export function buildTableOwnerMail(b: TableBookingMail): Mail {
   const when = formatWhen(b.startsAt);
+  const event = tableCalendarEvent(b);
+  const link = googleCalendarUrl(event);
   const comment = b.comment ? `\nMeddelande: ${b.comment}` : "";
   return {
     from: FROM,
     to: [TABLE_OWNER],
     reply_to: b.guestEmail,
     subject: `Ny bordsbokning: ${when}, ${b.partySize} pers`,
-    text: `${b.guestName} (${b.guestEmail}) har bokat bord för ${b.partySize} person(er), ${when}.${comment}`,
-    html: `<p><strong>${escapeHtml(b.guestName)}</strong> (${escapeHtml(b.guestEmail)}) har bokat bord för <strong>${b.partySize}</strong> person(er), <strong>${escapeHtml(when)}</strong>.</p>${b.comment ? `<p>Meddelande: ${escapeHtml(b.comment)}</p>` : ""}`,
+    text: `${b.guestName} (${b.guestEmail}) har bokat bord för ${b.partySize} person(er), ${when}.${comment}\n\nLägg till i Google Kalender: ${link}\n(Bokningen följer också med som en kalenderfil, bord.ics, som fungerar i Apple Kalender och Outlook.)`,
+    html: `<p><strong>${escapeHtml(b.guestName)}</strong> (${escapeHtml(b.guestEmail)}) har bokat bord för <strong>${b.partySize}</strong> person(er), <strong>${escapeHtml(when)}</strong>.</p>${b.comment ? `<p>Meddelande: ${escapeHtml(b.comment)}</p>` : ""}<p><a href="${escapeHtml(link)}">Lägg till i Google Kalender</a></p><p style="color:#666;font-size:13px">Bokningen följer också med som en kalenderfil (bord.ics) som fungerar i Apple Kalender och Outlook.</p>`,
+    attachments: [{ filename: "bord.ics", content: toBase64(buildIcs(event)), content_type: "text/calendar; charset=utf-8; method=PUBLISH" }],
   };
 }
 

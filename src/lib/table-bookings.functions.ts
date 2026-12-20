@@ -40,6 +40,7 @@ export const bookTable = createServerFn({ method: "POST" })
     // Mejl är en bonus: fel här får aldrig förstöra en lyckad bokning.
     try {
       await sendTableBookingEmails({
+        bookingId,
         guestName: data.guestName,
         guestEmail: data.guestEmail,
         partySize: data.partySize,

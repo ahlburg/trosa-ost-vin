@@ -24,7 +24,7 @@ export const Route = createFileRoute("/provningar")({
       { title: "Kommande provningar | Trosa Ost & Vin" },
       { name: "description", content: "Se kommande ost- och vinprovningar på Trosa Ost & Vin och boka din plats." },
       { property: "og:title", content: "Kommande provningar | Trosa Ost & Vin" },
-      { property: "og:description", content: "Se kommande ost- och vinprovningar och boka din plats på Trosa torg." },
+      { property: "og:description", content: "Se kommande ost- och vinprovningar och boka din plats i Trosa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -82,7 +82,7 @@ function TastingsPage() {
     <>
       <section className="border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
-          <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">Ost &amp; vin · Trosa torg</p>
+          <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">Ost &amp; vin · Trosa</p>
           <h1 className="max-w-3xl text-5xl text-primary md:text-7xl">Kommande provningar</h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
             En kväll med utvalda ostar, passande viner och berättelserna bakom dem. Välj en provning och boka dina platser direkt.
@@ -113,13 +113,13 @@ function TastingsPage() {
                   </div>
                   <div className="mt-5 space-y-2 text-sm text-muted-foreground">
                     <p className="flex items-center gap-2"><CalendarDays aria-hidden="true" /> {formatTastingDate(tasting.starts_at)}</p>
-                    <p className="flex items-center gap-2"><MapPin aria-hidden="true" /> Trosa torg</p>
+                    <p className="flex items-center gap-2"><MapPin aria-hidden="true" /> Östra Långgatan 26, Trosa</p>
                     <p className="flex items-center gap-2"><Users aria-hidden="true" /> Högst {tasting.capacity} gäster</p>
                   </div>
                   {tasting.description && <p className="mt-5 leading-relaxed text-muted-foreground">{tasting.description}</p>}
                   {isConfirmed && (
                     <p role="status" className="mt-5 border border-primary bg-background p-4 text-sm text-primary">
-                      Din bokning är registrerad. Vi ser fram emot att ses på Trosa torg.
+                      Din bokning är registrerad. Vi ser fram emot att ses på Östra Långgatan 26.
                     </p>
                   )}
                   {!isOpen ? (

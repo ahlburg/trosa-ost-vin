@@ -72,7 +72,7 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
       <footer className="bg-ink text-ink-foreground">
         <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 text-sm sm:grid-cols-3">
           <p className="font-display text-xl">Trosa Ost &amp; Vin</p>
-          <p>Trosa torg, Trosa<br />070-913 11 04</p>
+          <p>Östra Långgatan 26<br />619 30 Trosa<br />070-913 11 04</p>
           <p>Ons 11–18<br />Tor–lör 11–21<br />Sön–tis stängt</p>
         </div>
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 pb-6 text-xs text-ink-foreground/60">

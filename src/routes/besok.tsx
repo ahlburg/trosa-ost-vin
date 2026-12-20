@@ -20,7 +20,7 @@ const hours = [["Mån–tis", "Stängt"], ["Ons", "11–18"], ["Tor–lör", "11
 
 function Besok() {
   const mapUrl = `https://maps.google.com/maps?${new URLSearchParams({
-    q: 'Trosa torg, Trosa, Sverige',
+    q: 'Östra Långgatan 26, 619 30 Trosa, Sverige',
     z: '16',
     hl: 'sv',
     output: 'embed',
@@ -30,11 +30,10 @@ function Besok() {
       <h1 className="text-5xl text-primary md:col-span-2 md:text-7xl">Besök oss</h1>
       <GenreImage subject="bistro" className="md:col-span-2" />
       <div>
-        <p className="text-lg">Trosa torg<br />619 30 Trosa</p>
-        <p className="mt-4 text-muted-foreground">Mitt på torget i Trosa.</p>
+        <p className="text-lg">Östra Långgatan 26<br />619 30 Trosa</p>
         {mapUrl && (
           <iframe
-            title="Google Maps – Trosa torg"
+            title="Google Maps – Östra Långgatan 26, Trosa"
             src={mapUrl}
             className="mt-6 h-80 w-full rounded-sm border-0"
             loading="lazy"

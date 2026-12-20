@@ -73,3 +73,35 @@ describe("indata och mejl", () => {
     expect(buildTableGuestMail(b).to).toEqual(["anna@example.com"]);
   });
 });
+
+import { buildIcs, googleCalendarUrl, icsDate } from "@/lib/calendar-invite";
+
+describe("kalenderinbjudan", () => {
+  const event = {
+    uid: "abc-123", startsAt: "2027-01-14T11:30:00Z", title: "Bord: Anna, 4 personer",
+    description: "Anna <anna@example.com>\nMeddelande: Allergi; nötter, jordnötter", location: "Trosa Ost & Vin, Östra Långgatan 26", durationMinutes: 120,
+  };
+  it("bygger en giltig .ics med rätt tider i UTC", () => {
+    const ics = buildIcs(event, new Date("2026-12-20T20:00:00Z"));
+    expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(ics).toContain("DTSTART:20270114T113000Z");
+    expect(ics).toContain("DTEND:20270114T133000Z");
+    expect(ics).toContain("UID:abc-123@trosa-ost-vin");
+    expect(ics.replace(/\r\n /g, "")).toContain("Allergi\\; nötter\\, jordnötter"); // semikolon och komma skyddas (efter att vikta rader satts ihop)
+    expect(ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+    expect(icsDate(new Date("2027-07-08T10:00:00Z"))).toBe("20270708T100000Z");
+  });
+  it("ger en Google Kalender-länk", () => {
+    const url = new URL(googleCalendarUrl(event));
+    expect(url.hostname).toBe("calendar.google.com");
+    expect(url.searchParams.get("dates")).toBe("20270114T113000Z/20270114T133000Z");
+    expect(url.searchParams.get("text")).toBe("Bord: Anna, 4 personer");
+  });
+  it("bifogar bord.ics i mejlet till bokning@", () => {
+    const m = buildTableOwnerMail({ bookingId: "id-1", guestName: "Anna", guestEmail: "anna@example.com", partySize: 4, startsAt: "2027-01-14T11:30:00Z", comment: "" });
+    expect(m.attachments?.[0]?.filename).toBe("bord.ics");
+    expect(atob(m.attachments![0]!.content)).toContain("UID:id-1@trosa-ost-vin");
+    expect(m.html).toContain("calendar.google.com");
+  });
+});

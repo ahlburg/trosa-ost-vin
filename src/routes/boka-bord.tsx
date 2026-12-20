@@ -20,9 +20,9 @@ export const Route = createFileRoute("/boka-bord")({
   head: () => ({
     meta: [
       { title: "Boka bord | Trosa Ost & Vin" },
-      { name: "description", content: "Boka bord för 1–6 personer hos Trosa Ost & Vin på Trosa torg. Välj datum och tid." },
+      { name: "description", content: "Boka bord för 1–6 personer hos Trosa Ost & Vin i Trosa. Välj datum och tid." },
       { property: "og:title", content: "Boka bord | Trosa Ost & Vin" },
-      { property: "og:description", content: "Boka bord för 1–6 personer på Trosa torg." },
+      { property: "og:description", content: "Boka bord för 1–6 personer i Trosa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -136,7 +136,7 @@ function BookTablePage() {
 
   return (
     <section className="mx-auto max-w-5xl px-6 py-16 md:py-20">
-      <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">Trosa torg</p>
+      <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">Östra Långgatan 26, Trosa</p>
       <h1 className="text-5xl text-primary md:text-7xl">Boka bord</h1>
       <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
         Boka bord för 1–6 personer under våra öppettider. För större sällskap, ring oss på{" "}

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/presentkort")({
       { title: "Presentkort – Trosa Ost & Vin" },
       { name: "description", content: "Ge bort ost, vin och en trevlig kväll på Trosa Ost & Vin med ett presentkort." },
       { property: "og:title", content: "Presentkort – Trosa Ost & Vin" },
-      { property: "og:description", content: "Köp ett presentkort till Trosa Ost & Vin och ge bort en smakupplevelse på Trosa torg." },
+      { property: "og:description", content: "Köp ett presentkort till Trosa Ost & Vin och ge bort en smakupplevelse i Trosa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,7 +30,7 @@ function GiftCardsPage() {
           <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">En gåva att dela</p>
           <h1 className="max-w-3xl text-5xl text-primary md:text-7xl">Presentkort</h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            Ge bort en kväll med handplockade ostar, goda viner och trevligt sällskap mitt på Trosa torg.
+            Ge bort en kväll med handplockade ostar, goda viner och trevligt sällskap i Trosa.
           </p>
           <GenreImage subject="cheese" className="mt-8 max-h-80" />
         </div>
@@ -71,7 +71,7 @@ function GiftCardsPage() {
           </div>
           <div>
             <MapPin className="text-primary" aria-hidden="true" />
-            <h2 className="mt-4 text-2xl text-primary">Mitt på Trosa torg</h2>
+            <h2 className="mt-4 text-2xl text-primary">Östra Långgatan 26, Trosa</h2>
             <p className="mt-3 text-muted-foreground">Mottagaren besöker oss i baren och visar upp sin presentkortskod.</p>
           </div>
         </div>
