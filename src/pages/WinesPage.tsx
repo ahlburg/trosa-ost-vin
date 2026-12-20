@@ -17,7 +17,7 @@ function wineTitle(wine: WineRow): string {
   return [wine.name, wine.vintage].filter(Boolean).join(" ");
 }
 
-function WineCell({ wine, onOpen }: { wine: WineRow; onOpen: (wine: WineRow) => void }) {
+function WineCell({ wine, onOpen, showCategory = false }: { wine: WineRow; onOpen: (wine: WineRow) => void; showCategory?: boolean }) {
   const t = useT();
   const origin = wineOrigin(wine, t.wines);
   const details = [wine.producer, wine.vintage].filter(Boolean).join(" · ");
@@ -32,6 +32,11 @@ function WineCell({ wine, onOpen }: { wine: WineRow; onOpen: (wine: WineRow) => 
       >
         {wine.name}
       </button>
+      {showCategory && (
+        <span className="ml-2 inline-block rounded-full bg-primary px-2.5 py-0.5 align-middle text-xs font-medium text-primary-foreground">
+          {t.wines.categoryShort[wine.category] ?? wine.category}
+        </span>
+      )}
       <p className="mt-0.5 text-sm text-muted-foreground">{details}</p>
       {origin && <p className="text-sm text-muted-foreground">{origin}</p>}
       {wine.grapes && <p className="mt-1 text-sm text-muted-foreground">{wine.grapes}</p>}
@@ -200,7 +205,7 @@ export function WinesPage() {
               {section.wines.map((wine) => (
                 <tr key={wine.id} className="cursor-pointer" onClick={() => setSelected(wine)}>
                   <th scope="row" className="break-words py-4 pr-3 text-left align-top font-normal">
-                    <WineCell wine={wine} onOpen={setSelected} />
+                    <WineCell wine={wine} onOpen={setSelected} showCategory={activeCountry !== null} />
                   </th>
                   <td className="py-4 text-right align-top font-display text-lg">
                     {wine.by_the_glass && wine.glass_price_inc_vat != null ? (

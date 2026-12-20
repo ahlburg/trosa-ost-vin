@@ -136,6 +136,7 @@ export const en: Dict = {
     sortLabel: "Sort by",
     sortOptions: { default: "Producer", priceAsc: "Price, lowest first", priceDesc: "Price, highest first", country: "Country" },
     glassOnly: "Show only wines by the glass",
+    categoryShort: { "Vitt": "White", "Rött": "Red", "Rosé": "Rosé", "Orange": "Orange", "Mousserande": "Sparkling", "Sött / Starkvin": "Sweet / Fortified" },
     countryFilter: "Show wines from",
     noMatch: "No wines match your selection.",
     captionSuffix: "prices by the glass and bottle",
