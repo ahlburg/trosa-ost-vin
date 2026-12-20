@@ -80,7 +80,7 @@ function TastingsPage() {
 
   return (
     <>
-      <section className="border-b border-border bg-card">
+      <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
           <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">Ost &amp; vin · Trosa</p>
           <h1 className="max-w-3xl text-5xl text-primary md:text-7xl">Kommande provningar</h1>
