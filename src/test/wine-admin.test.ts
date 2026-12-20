@@ -3,7 +3,7 @@ import { WINE_VINTAGES, wineInputSchema } from "@/lib/wine-admin";
 
 const base = {
   producer: "Château Bouscassé", name: "Madiran", vintage: "1999", category: "Rött", country: "Frankrike",
-  region: "", grapes: "", tasting_notes: "", food_pairing: "", bottle_size_ml: "750", bottle_price_inc_vat: "925,50",
+  region: "", grapes: "", tasting_notes: "", food_pairing: "", tasting_notes_en: "", food_pairing_en: "", bottle_size_ml: "750", bottle_price_inc_vat: "925,50",
   by_the_glass: false, glass_price_inc_vat: "", glass_pour_ml: "", stock_bottles: "3",
   purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false,
 };

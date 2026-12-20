@@ -40,6 +40,8 @@ export const wineInputSchema = z
     grapes: optionalText(300, "Druvor är för långt."),
     tasting_notes: optionalText(2000, "Smaknoter är för långa."),
     food_pairing: optionalText(1000, "Matpassning är för lång."),
+    tasting_notes_en: optionalText(2000, "Engelsk beskrivning är för lång."),
+    food_pairing_en: optionalText(1000, "Engelsk matpassning är för lång."),
     image_url: optionalText(500, "Bildadressen är för lång."),
     bottle_size_ml: number({ min: 1, max: 20000, int: true }, "Ange flaskstorlek i ml."),
     bottle_price_inc_vat: number({ min: 0, max: 1000000 }, "Ange pris per flaska."),
@@ -75,6 +77,8 @@ export type AdminWine = {
   grapes: string | null;
   tasting_notes: string | null;
   food_pairing: string | null;
+  tasting_notes_en: string | null;
+  food_pairing_en: string | null;
   image_url: string | null;
   bottle_size_ml: number;
   bottle_price_inc_vat: number;

@@ -12,6 +12,8 @@ export type WineRow = {
   grapes: string | null;
   tasting_notes: string | null;
   food_pairing: string | null;
+  tasting_notes_en: string | null;
+  food_pairing_en: string | null;
   image_url: string | null;
   bottle_size_ml: number;
   bottle_price_inc_vat: number;
@@ -32,6 +34,8 @@ export const WINE_COLUMNS = [
   "grapes",
   "tasting_notes",
   "food_pairing",
+  "tasting_notes_en",
+  "food_pairing_en",
   "image_url",
   "bottle_size_ml",
   "bottle_price_inc_vat",

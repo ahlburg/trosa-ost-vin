@@ -100,8 +100,8 @@ export function TastingsPage() {
               const isOpen = openTastingId === tasting.id;
               const isConfirmed = confirmedTastingId === tasting.id;
               const maxPartySize = Math.min(12, tasting.available_seats);
-              const title = tasting.title;
-              const description = tasting.description;
+              const title = locale === "en" ? tasting.title_en || tasting.title : tasting.title;
+              const description = locale === "en" ? tasting.description_en || tasting.description : tasting.description;
               return (
                 <article key={tasting.id} className="flex flex-col border border-border bg-card p-6 md:p-8">
                   <div className="flex items-start justify-between gap-4">

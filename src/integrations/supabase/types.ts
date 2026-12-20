@@ -87,26 +87,32 @@ export type Database = {
           capacity: number
           created_at: string
           description: string
+          description_en: string | null
           id: string
           starts_at: string
           title: string
+          title_en: string | null
         }
         ComputedFields: never
         Insert: {
           capacity?: number
           created_at?: string
           description?: string
+          description_en?: string | null
           id?: string
           starts_at: string
           title: string
+          title_en: string | null
         }
         Update: {
           capacity?: number
           created_at?: string
           description?: string
+          description_en?: string | null
           id?: string
           starts_at?: string
           title?: string
+          title_en?: string | null
         }
         Relationships: []
       }
@@ -139,6 +145,8 @@ export type Database = {
           country: string
           created_at: string
           food_pairing: string | null
+          food_pairing_en: string | null
+          tasting_notes_en: string | null
           glass_pour_ml: number | null
           glass_price_inc_vat: number | null
           grapes: string | null
@@ -168,6 +176,8 @@ export type Database = {
           country: string
           created_at?: string
           food_pairing?: string | null
+          food_pairing_en?: string | null
+          tasting_notes_en?: string | null
           glass_pour_ml?: number | null
           glass_price_inc_vat?: number | null
           grapes?: string | null
@@ -196,6 +206,8 @@ export type Database = {
           country?: string
           created_at?: string
           food_pairing?: string | null
+          food_pairing_en?: string | null
+          tasting_notes_en?: string | null
           glass_pour_ml?: number | null
           glass_price_inc_vat?: number | null
           grapes?: string | null
@@ -269,9 +281,11 @@ export type Database = {
           booked_seats: number
           capacity: number
           description: string
+          description_en: string | null
           id: string
           starts_at: string
           title: string
+          title_en: string | null
         }[]
       }
     }

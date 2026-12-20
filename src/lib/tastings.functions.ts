@@ -64,7 +64,7 @@ export const listAdminTastings = createServerFn({ method: "GET" })
 
     const { data: tastings, error: tastingsError } = await supabase
       .from("tastings")
-      .select("id, title, description, starts_at, capacity, created_at")
+      .select("id, title, description, title_en, description_en, starts_at, capacity, created_at")
       .order("starts_at", { ascending: true })
       .limit(100);
     if (tastingsError) throw new Error("Provningarna kunde inte hämtas.");
@@ -95,6 +95,8 @@ export const createTasting = createServerFn({ method: "POST" })
       .insert({
         title: data.title,
         description: data.description,
+        title_en: data.titleEn || null,
+        description_en: data.descriptionEn || null,
         starts_at: data.startsAt,
         capacity: data.capacity,
       })

@@ -41,8 +41,8 @@ function WineCell({ wine, onOpen }: { wine: WineRow; onOpen: (wine: WineRow) => 
 function WineDialog({ wine, onClose }: { wine: WineRow | null; onClose: () => void }) {
   const t = useT();
   const locale = useLocale();
-  const notes = wine ? wine.tasting_notes : null;
-  const pairing = wine ? wine.food_pairing : null;
+  const notes = wine ? (locale === "en" ? wine.tasting_notes_en || wine.tasting_notes : wine.tasting_notes) : null;
+  const pairing = wine ? (locale === "en" ? wine.food_pairing_en || wine.food_pairing : wine.food_pairing) : null;
   return (
     <Dialog open={wine !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">

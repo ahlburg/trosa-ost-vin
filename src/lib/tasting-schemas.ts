@@ -14,6 +14,8 @@ export const bookingInputSchema = z.object({
 export const tastingInputSchema = z.object({
   title: z.string().trim().min(2, "Ange en titel.").max(120, "Titeln får vara högst 120 tecken."),
   description: z.string().trim().max(1500, "Beskrivningen får vara högst 1 500 tecken."),
+  titleEn: z.preprocess((v) => (v == null ? "" : v), z.string().trim().max(120, "Den engelska titeln får vara högst 120 tecken.")),
+  descriptionEn: z.preprocess((v) => (v == null ? "" : v), z.string().trim().max(1500, "Den engelska beskrivningen får vara högst 1 500 tecken.")),
   startsAt: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Ange datum och tid.").refine((value) => Date.parse(value) > Date.now(), "Provningen måste vara i framtiden."),
   capacity: z.coerce.number().int("Antalet platser måste vara ett heltal.").min(1, "Minst en plats krävs.").max(100, "Högst 100 platser.").default(DEFAULT_TASTING_CAPACITY),
 });

@@ -67,6 +67,8 @@ function AdminTastingsPage() {
     const parsed = tastingInputSchema.safeParse({
       title: values.get("title"),
       description: values.get("description"),
+      titleEn: values.get("titleEn"),
+      descriptionEn: values.get("descriptionEn"),
       startsAt: localDate ? new Date(localDate).toISOString() : "",
       capacity: values.get("capacity") || DEFAULT_TASTING_CAPACITY,
     });
@@ -148,6 +150,14 @@ function AdminTastingsPage() {
             <div>
               <label className="mb-2 block text-sm font-medium" htmlFor="tasting-description">Beskrivning</label>
               <Textarea id="tasting-description" name="description" rows={5} maxLength={1500} placeholder="Vad får gästerna uppleva?" />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="tasting-title-en">Titel på engelska (valfritt)</label>
+              <Input id="tasting-title-en" name="titleEn" maxLength={120} />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="tasting-description-en">Beskrivning på engelska (valfritt)</label>
+              <Textarea id="tasting-description-en" name="descriptionEn" rows={4} maxLength={1500} />
             </div>
             <Button type="submit" disabled={busy}>{busy ? "Sparar …" : "Publicera provning"}</Button>
           </form>
