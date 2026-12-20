@@ -58,11 +58,7 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
                 </Button>
                 <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>Logga ut</Button>
               </div>
-            ) : (
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/auth">Logga in</Link>
-              </Button>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
@@ -72,6 +68,14 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
           <p className="font-display text-xl">Trosa Ost &amp; Vin</p>
           <p>Trosa torg, Trosa<br />08-123 45 67</p>
           <p>Ons 11–18<br />Tor–lör 11–21<br />Sön–tis stängt</p>
+        </div>
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 pb-6 text-xs text-ink-foreground/60">
+          <p>© {new Date().getFullYear()} Trosa Ost &amp; Vin</p>
+          {!user && (
+            <Link to="/auth" className="hover:text-ink-foreground">
+              Personal
+            </Link>
+          )}
         </div>
       </footer>
     </div>
