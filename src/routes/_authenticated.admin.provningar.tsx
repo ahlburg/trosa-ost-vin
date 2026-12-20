@@ -32,6 +32,16 @@ export const Route = createFileRoute("/_authenticated/admin/provningar")({
     ],
   }),
   component: AdminTastingsPage,
+  errorComponent: ({ error, reset }) => (
+    <section className="mx-auto max-w-3xl px-6 py-24" role="alert">
+      <h1 className="text-3xl text-primary">Provningarna kunde inte laddas</h1>
+      <p className="mt-4 text-muted-foreground">{error instanceof Error ? error.message : "Okänt fel."}</p>
+      <div className="mt-6 flex gap-3">
+        <Button onClick={() => reset()}>Försök igen</Button>
+        <Button asChild variant="outline"><a href="/">Till startsidan</a></Button>
+      </div>
+    </section>
+  ),
 });
 
 function AdminTastingsPage() {

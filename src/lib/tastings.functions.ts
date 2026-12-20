@@ -4,13 +4,14 @@ import { z } from "zod";
 
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { getSupabaseConfig } from "@/integrations/supabase/config";
 import { bookingInputSchema, tastingInputSchema } from "@/lib/tasting-schemas";
 
 type TypedSupabase = SupabaseClient<Database>;
 
 function createPublicClient() {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+  const { url, key } = getSupabaseConfig();
+  return createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {
       fetch: (input, init) => {
