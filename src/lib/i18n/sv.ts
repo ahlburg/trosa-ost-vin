@@ -134,6 +134,7 @@ export const sv = {
     sortLabel: "Sortera",
     sortOptions: { default: "Producent", priceAsc: "Pris, lägst först", priceDesc: "Pris, högst först", country: "Land" } as Record<string, string>,
     glassOnly: "Visa bara viner på glas",
+    countryFilter: "Visa viner från",
     noMatch: "Inga viner matchar urvalet.",
     captionSuffix: "priser per glas och flaska",
     colWine: "Vin",

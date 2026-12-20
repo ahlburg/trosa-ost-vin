@@ -2,6 +2,7 @@ import { useState } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FEATURED_COUNTRIES, flagFor } from "@/lib/country-flags";
 import { useLocale, useT } from "@/lib/i18n";
 import { listWines } from "@/lib/wines.functions";
 import { formatPrice, formatVolume, groupWines, sortWines, wineOrigin, type WineRow, type WineSort } from "@/lib/wines";
@@ -114,10 +115,20 @@ export function WinesPage() {
   const [sort, setSort] = useState<WineSort>("default");
   const [glassOnly, setGlassOnly] = useState(false);
   const shown = glassOnly ? data.wines.filter((w) => w.by_the_glass && w.glass_price_inc_vat != null) : data.wines;
-  const sections = groupWines(shown, t.wines).map((s) => ({
-    ...s,
-    wines: sortWines(s.wines, sort, { glassOnly, countryName: (c) => t.wines.countries[c] ?? c }),
-  }));
+  const [country, setCountry] = useState<string | null>(null);
+  const countryName = (c: string) => t.wines.countries[c] ?? c;
+  const sortOpts = { glassOnly, countryName };
+  // Alltid med: våra huvudländer. Länder som dessutom finns i vinlistan läggs till efteråt.
+  const extra = [...new Set(data.wines.map((w) => w.country))]
+    .filter((c) => flagFor(c) && !FEATURED_COUNTRIES.includes(c))
+    .sort((a, b) => countryName(a).localeCompare(countryName(b), locale));
+  const countries = [...FEATURED_COUNTRIES, ...extra];
+  const activeCountry = country && countries.includes(country) ? country : null;
+  // Valt land: kategorierna döljs och alla viner från landet visas i en lista.
+  const sections = activeCountry
+    ? [{ title: countryName(activeCountry), wines: sortWines(shown.filter((w) => w.country === activeCountry), sort, sortOpts) }]
+        .filter((section) => section.wines.length > 0)
+    : groupWines(shown, t.wines).map((s) => ({ ...s, wines: sortWines(s.wines, sort, sortOpts) }));
 
   return (
     <section className="mx-auto max-w-4xl px-6 py-20">
@@ -145,6 +156,28 @@ export function WinesPage() {
             <input type="checkbox" checked={glassOnly} onChange={(e) => setGlassOnly(e.target.checked)} className="size-4 accent-[var(--primary)]" />
             <span>{t.wines.glassOnly}</span>
           </label>
+          {data.wines.length > 0 && (
+            <div role="group" aria-label={t.wines.countryFilter} className="flex items-center gap-2">
+              <span className="font-medium">{t.wines.countryFilter}</span>
+              {countries.map((c) => {
+                const Flag = flagFor(c)!;
+                const active = activeCountry === c;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    title={countryName(c)}
+                    aria-label={countryName(c)}
+                    aria-pressed={active}
+                    onClick={() => setCountry(active ? null : c)}
+                    className={`block h-5 w-8 overflow-hidden rounded-[3px] border transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${active ? "border-primary opacity-100 ring-1 ring-primary" : "border-border opacity-60 hover:opacity-100"}`}
+                  >
+                    <Flag aria-hidden="true" className="h-full w-full" preserveAspectRatio="xMidYMid slice" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
       {!data.failed && sections.length === 0 && (
