@@ -2,7 +2,6 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
-import { GenreImage } from "@/components/GenreImage";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { listWines } from "@/lib/wines.functions";
 import { formatPrice, formatVolume, groupWines, wineOrigin, type WineRow } from "@/lib/wines";
@@ -126,7 +125,6 @@ function Vinlista() {
     <section className="mx-auto max-w-4xl px-6 py-20">
       <h1 className="text-5xl text-primary md:text-7xl">Vinlista</h1>
       <p className="mt-4 text-muted-foreground">Våra viner, uppdelade efter stil. Priser i kronor, inklusive moms.</p>
-      <GenreImage subject="bistro" className="mt-8" />
 
       {data.failed && (
         <p role="alert" className="mt-12 text-muted-foreground">
