@@ -1,0 +1,1 @@
+export const GIFT_CARD_AMOUNTS = [300, 500, 1000] as const;

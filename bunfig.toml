@@ -1,0 +1,4 @@
+[install]
+saveTextLockfile = true
+# Hoppa över paketversioner som är yngre än ett dygn (skydd mot nyligen komprometterade paket).
+minimumReleaseAge = 86400

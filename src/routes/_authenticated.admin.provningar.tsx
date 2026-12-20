@@ -1,0 +1,196 @@
+import { useState, type FormEvent } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { CalendarDays, Trash2, Users } from "lucide-react";
+import { toast } from "sonner";
+
+import { createTasting, deleteTasting, deleteTastingBooking, listAdminTastings } from "@/lib/tastings.functions";
+import { DEFAULT_TASTING_CAPACITY, tastingInputSchema } from "@/lib/tasting-schemas";
+import { formatBookingDate, formatTastingDate } from "@/lib/tasting-format";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { GenreImage } from "@/components/GenreImage";
+
+const adminTastingsQuery = queryOptions({
+  queryKey: ["admin-tastings"],
+  queryFn: () => listAdminTastings(),
+});
+
+export const Route = createFileRoute("/_authenticated/admin/provningar")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(adminTastingsQuery),
+  head: () => ({
+    meta: [
+      { title: "Hantera provningar | Trosa Ost & Vin" },
+      { name: "description", content: "Lägg upp provningar och hantera gästbokningar för Trosa Ost & Vin." },
+      { property: "og:title", content: "Hantera provningar | Trosa Ost & Vin" },
+      { property: "og:description", content: "Intern hantering av provningar och bokningar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+  }),
+  component: AdminTastingsPage,
+});
+
+function AdminTastingsPage() {
+  const { data: tastings } = useSuspenseQuery(adminTastingsQuery);
+  const queryClient = useQueryClient();
+  const runCreate = useServerFn(createTasting);
+  const runDeleteTasting = useServerFn(deleteTasting);
+  const runDeleteBooking = useServerFn(deleteTastingBooking);
+  const [busy, setBusy] = useState(false);
+
+  async function refresh() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin-tastings"] }),
+      queryClient.invalidateQueries({ queryKey: ["upcoming-tastings"] }),
+    ]);
+  }
+
+  async function handleCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const localDate = String(values.get("startsAt") ?? "");
+    const parsed = tastingInputSchema.safeParse({
+      title: values.get("title"),
+      description: values.get("description"),
+      startsAt: localDate ? new Date(localDate).toISOString() : "",
+      capacity: values.get("capacity") || DEFAULT_TASTING_CAPACITY,
+    });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Kontrollera uppgifterna om provningen.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await runCreate({ data: parsed.data });
+      form.reset();
+      await refresh();
+      toast.success("Provningen är publicerad på gästsidan.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Provningen kunde inte sparas.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteTasting(id: string, title: string) {
+    if (!window.confirm(`Ta bort ”${title}” och alla dess bokningar?`)) return;
+    setBusy(true);
+    try {
+      await runDeleteTasting({ data: { id } });
+      await refresh();
+      toast.success("Provningen har tagits bort.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Provningen kunde inte tas bort.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteBooking(id: string, guestName: string) {
+    if (!window.confirm(`Ta bort bokningen för ${guestName}?`)) return;
+    setBusy(true);
+    try {
+      await runDeleteBooking({ data: { id } });
+      await refresh();
+      toast.success("Bokningen har tagits bort och platserna är lediga igen.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Bokningen kunde inte tas bort.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-12 md:py-16">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-8">
+        <div>
+          <p className="text-sm uppercase tracking-[0.25em] text-muted-foreground">Administration</p>
+          <h1 className="mt-2 text-4xl text-primary md:text-5xl">Hantera provningar</h1>
+        </div>
+        <p className="text-sm text-muted-foreground">vin@henrikahlberg.com</p>
+      </div>
+
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <div>
+          <GenreImage subject="tasting" className="mb-6 max-h-48" />
+          <h2 className="text-3xl text-primary">Lägg upp ny provning</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Den blir synlig för gäster direkt efter att du sparat.</p>
+          <form className="mt-6 space-y-5 border border-border bg-card p-6" onSubmit={handleCreate}>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="tasting-title">Titel</label>
+              <Input id="tasting-title" name="title" placeholder="Till exempel: Ost & vin – februari" minLength={2} maxLength={120} required />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="tasting-date">Datum och tid</label>
+              <Input id="tasting-date" name="startsAt" type="datetime-local" required />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="tasting-capacity">Antal platser</label>
+              <Input id="tasting-capacity" name="capacity" type="number" min={1} max={100} defaultValue={DEFAULT_TASTING_CAPACITY} required />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-medium" htmlFor="tasting-description">Beskrivning</label>
+              <Textarea id="tasting-description" name="description" rows={5} maxLength={1500} placeholder="Vad får gästerna uppleva?" />
+            </div>
+            <Button type="submit" disabled={busy}>{busy ? "Sparar …" : "Publicera provning"}</Button>
+          </form>
+        </div>
+
+        <div>
+          <h2 className="text-3xl text-primary">Provningar och bokningar</h2>
+          {tastings.length === 0 ? (
+            <p className="mt-6 border-y border-border py-8 text-muted-foreground">Inga provningar har lagts upp ännu.</p>
+          ) : (
+            <div className="mt-6 space-y-6">
+              {tastings.map((tasting) => {
+                const bookedSeats = tasting.bookings.reduce((sum, booking) => sum + booking.party_size, 0);
+                return (
+                  <article key={tasting.id} className="border border-border bg-card p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <h3 className="text-2xl text-primary">{tasting.title}</h3>
+                        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays aria-hidden="true" /> {formatTastingDate(tasting.starts_at)}</p>
+                        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><Users aria-hidden="true" /> {bookedSeats} av {tasting.capacity} platser bokade</p>
+                      </div>
+                      <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => handleDeleteTasting(tasting.id, tasting.title)}>
+                        <Trash2 aria-hidden="true" /> Ta bort provning
+                      </Button>
+                    </div>
+                    {tasting.description && <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tasting.description}</p>}
+                    <div className="mt-6 border-t border-border pt-5">
+                      <h4 className="font-medium">Gäster</h4>
+                      {tasting.bookings.length === 0 ? (
+                        <p className="mt-3 text-sm text-muted-foreground">Inga bokningar ännu.</p>
+                      ) : (
+                        <ul className="mt-3 divide-y divide-border">
+                          {tasting.bookings.map((booking) => (
+                            <li key={booking.id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
+                              <div>
+                                <p className="font-medium">{booking.guest_name} · {booking.party_size} {booking.party_size === 1 ? "plats" : "platser"}</p>
+                                <a className="text-muted-foreground underline underline-offset-2" href={`mailto:${booking.guest_email}`}>{booking.guest_email}</a>
+                                <p className="mt-1 text-xs text-muted-foreground">Bokad {formatBookingDate(booking.created_at)}</p>
+                              </div>
+                              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => handleDeleteBooking(booking.id, booking.guest_name)}>
+                                <Trash2 aria-hidden="true" /> Ta bort bokning
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

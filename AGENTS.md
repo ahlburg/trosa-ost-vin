@@ -1,0 +1,9 @@
+# Anteckningar för den som utvecklar projektet
+
+- Stack: TanStack Start (SSR, serverfunktioner i `*.functions.ts`), React 19, Tailwind 4, shadcn/ui i `src/components/ui`, Supabase för databas och inloggning.
+- Kommandon: `bun install`, `bun run dev`, `bun run test`, `bun run build`. Kör typkontroll med `npx tsc --noEmit`.
+- Vinlistan på `/vinlista` hämtas från tabellen `wines` i Supabase (`src/lib/wines.functions.ts`). Gruppering, rubriker och formatering finns i `src/lib/wines.ts`. Bara kolumnerna i `WINE_COLUMNS` hämtas; inköpspris, marginal och leverantör får aldrig visas publikt. Kategorierna i databasen är Vitt, Rött, Rosé, Orange, Mousserande och "Sött / Starkvin". Menyn finns i `src/routes/meny.tsx`.
+- Provningsbokningar går via `src/lib/tastings.functions.ts`. Platsgränsen och adminbehörighet tvingas av databasen (se `drizzle/migrations/`), inte bara av koden. Adminskrivningar kräver rollen admin på servern.
+- Genrebilder: `GenreImage` läser `public/images/`. Håll bilderna åtskilda från bokningsdata.
+- `src/routeTree.gen.ts` genereras av TanStack Router och ska inte redigeras för hand.
+- Hemligheter (till exempel `SUPABASE_SERVICE_ROLE_KEY`) ligger bara i hostingens miljövariabler, aldrig i repot.

@@ -1,0 +1,76 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
+
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+
+const nav = [
+  { to: "/", label: "Hem" },
+  { to: "/meny", label: "Meny" },
+  { to: "/vinlista", label: "Vinlista" },
+  { to: "/provningar", label: "Kommande provningar" },
+  { to: "/presentkort", label: "Presentkort" },
+  { to: "/om-oss", label: "Om oss" },
+  { to: "/besok", label: "Besök" },
+] as const;
+
+export function SiteShell({ children, user }: { children: ReactNode; user: User | null }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col font-sans">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+          <Link to="/" className="font-display text-2xl text-primary">
+            Trosa Ost <em>&amp;</em> Vin
+          </Link>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <nav aria-label="Huvudmeny" className="flex flex-wrap gap-x-5 gap-y-2 text-sm uppercase tracking-widest">
+              {nav.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="text-muted-foreground hover:text-primary"
+                  activeProps={{ className: "text-primary" }}
+                  activeOptions={{ exact: true }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            {user ? (
+              <div className="flex items-center gap-2">
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/admin/provningar">Hantera provningar</Link>
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>Logga ut</Button>
+              </div>
+            ) : (
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/auth">Logga in</Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </header>
+      <main className="flex-1">{children}</main>
+      <footer className="bg-ink text-ink-foreground">
+        <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 text-sm sm:grid-cols-3">
+          <p className="font-display text-xl">Trosa Ost &amp; Vin</p>
+          <p>Trosa torg, Trosa<br />08-123 45 67</p>
+          <p>Ons 11–18<br />Tor–lör 11–21<br />Sön–tis stängt</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
