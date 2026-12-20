@@ -1,8 +1,8 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteWine, listAdminWines, saveWine } from "@/lib/wines-admin.functions";
@@ -85,6 +85,8 @@ function AdminWinesPage() {
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   // Filer som laddats upp i den här dialogen men ännu inte sparats. De städas bort vid Avbryt.
   const [pendingUploads, setPendingUploads] = useState<string[]>([]);
 
@@ -112,6 +114,12 @@ function AdminWinesPage() {
     void Promise.all(pendingUploads.map((path) => removeWineImageFile(path)));
     setPendingUploads([]);
     setEditing(null);
+  }
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragOver(false);
+    if (uploading || busy) return;
+    void handleImageChosen(event.dataTransfer.files?.[0]);
   }
   async function handleImageChosen(file: File | undefined) {
     if (!file) return;
@@ -287,19 +295,43 @@ function AdminWinesPage() {
 
             <div>
               <p className="mb-1.5 text-sm font-medium">Bild på flaskan</p>
-              <div className="flex flex-wrap items-center gap-4">
+              <div
+                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={handleDrop}
+                className={`flex flex-wrap items-center gap-5 rounded-md border-2 border-dashed p-4 transition-colors ${dragOver ? "border-primary bg-primary/10" : "border-border bg-background"}`}
+              >
                 {values.image_url ? (
-                  <img src={values.image_url} alt="Förhandsvisning av flaskan" className="h-28 w-20 rounded border border-border bg-background object-contain" />
+                  <img src={values.image_url} alt="Förhandsvisning av flaskan" className="h-32 w-24 rounded border border-border bg-card object-contain" />
                 ) : (
-                  <div className="flex h-28 w-20 items-center justify-center rounded border border-dashed border-border text-xs text-muted-foreground">Ingen bild</div>
+                  <div className="flex h-32 w-24 items-center justify-center rounded border border-border bg-card text-muted-foreground">
+                    <ImagePlus aria-hidden="true" className="size-8" />
+                  </div>
                 )}
-                <div className="space-y-2">
-                  <Input id="w-image" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || busy}
-                    onChange={(e) => { void handleImageChosen(e.target.files?.[0]); e.target.value = ""; }} />
-                  <p className="text-xs text-muted-foreground">{uploading ? "Laddar upp …" : "JPG, PNG eller WebP. Bilden förminskas automatiskt."}</p>
-                  {values.image_url && (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => set("image_url", "")}>Ta bort bild</Button>
-                  )}
+                <div className="min-w-0 flex-1 space-y-3">
+                  <p className="text-sm">
+                    {uploading ? "Laddar upp …" : dragOver ? "Släpp bilden här" : "Dra och släpp en bild hit, eller"}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" disabled={uploading || busy} onClick={() => fileInput.current?.click()}>
+                      <ImagePlus aria-hidden="true" /> {values.image_url ? "Byt bild" : "Välj bild"}
+                    </Button>
+                    {values.image_url && (
+                      <Button type="button" variant="outline" disabled={uploading || busy} onClick={() => set("image_url", "")}>
+                        <Trash2 aria-hidden="true" /> Ta bort bild
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">JPG, PNG eller WebP. Bilden förminskas automatiskt.</p>
+                  <input
+                    ref={fileInput}
+                    id="w-image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    tabIndex={-1}
+                    onChange={(e) => { void handleImageChosen(e.target.files?.[0]); e.target.value = ""; }}
+                  />
                 </div>
               </div>
             </div>
