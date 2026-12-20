@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 export const MAX_TABLE_PARTY = 6;
+export const MAX_GUESTS_PER_SLOT = 20; // håll lika med book_table i Supabase
 export const BOOKING_LEAD_MINUTES = 60; // tidigast en timme framåt
 export const BOOKING_DAYS_AHEAD = 90;
 export const SLOT_MINUTES = 30;

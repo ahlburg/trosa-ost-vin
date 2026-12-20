@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin-auth";
 import { sendTableBookingEmails } from "@/lib/booking-email";
 import { createPublicClient } from "@/lib/public-client";
-import { addDays, isSlotBookable, stockholmToUtc, tableBookingInputSchema } from "@/lib/table-booking";
+import { MAX_GUESTS_PER_SLOT, addDays, formatTableTime, isSlotBookable, stockholmToUtc, tableBookingInputSchema } from "@/lib/table-booking";
 
 export const bookTable = createServerFn({ method: "POST" })
   .inputValidator(tableBookingInputSchema)
@@ -28,6 +28,9 @@ export const bookTable = createServerFn({ method: "POST" })
       if (/OUTSIDE_HOURS|TIME_UNAVAILABLE|INVALID_TIME/.test(error.message)) {
         return { ok: false as const, error: "Den tiden går inte att boka. Välj en annan tid inom våra öppettider." };
       }
+      if (error.message.includes("SLOT_FULL")) {
+        return { ok: false as const, error: "Den tiden är tyvärr fullbokad för så många gäster. Välj en annan tid eller färre personer." };
+      }
       if (error.message.includes("TOO_MANY_BOOKINGS")) {
         return { ok: false as const, error: "Du har redan flera kommande bokningar. Ring oss om du behöver boka fler." };
       }
@@ -48,6 +51,19 @@ export const bookTable = createServerFn({ method: "POST" })
     }
 
     return { ok: true as const, bookingId, startsAt };
+  });
+
+// Hur många platser som är kvar per tid ett visst datum. Bara siffror, inga personuppgifter.
+export const getTableAvailability = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }))
+  .handler(async ({ data }): Promise<Record<string, number>> => {
+    const supabase = createPublicClient();
+    const { data: rows, error } = await supabase.rpc("table_slot_load", {
+      p_from: stockholmToUtc(data.date, "00:00").toISOString(),
+      p_to: stockholmToUtc(addDays(data.date, 1), "00:00").toISOString(),
+    });
+    if (error) return {};
+    return Object.fromEntries(rows.map((r) => [formatTableTime(r.starts_at), Math.max(0, MAX_GUESTS_PER_SLOT - r.booked)]));
   });
 
 export const listTableBookings = createServerFn({ method: "GET" })

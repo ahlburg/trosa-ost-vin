@@ -1,13 +1,14 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { sv } from "date-fns/locale";
 import { CalendarDays, Clock, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { bookTable } from "@/lib/table-bookings.functions";
+import { bookTable, getTableAvailability } from "@/lib/table-bookings.functions";
 import {
-  BOOKING_DAYS_AHEAD, MAX_TABLE_PARTY, addDays, formatDateLong, formatTableWhen, isOpenDay, isSlotBookable,
+  BOOKING_DAYS_AHEAD, MAX_GUESTS_PER_SLOT, MAX_TABLE_PARTY, addDays, formatDateLong, formatTableWhen, isOpenDay, isSlotBookable,
   slotsForDate, tableBookingInputSchema, todayStockholm,
 } from "@/lib/table-booking";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,22 @@ function BookTablePage() {
   const lastDay = addDays(today, BOOKING_DAYS_AHEAD);
   const slots = useMemo(() => (selectedDate ? slotsForDate(selectedDate) : []), [selectedDate]);
   const now = new Date();
+
+  // Lediga platser per tid för valt datum (saknas en tid i listan är den helt ledig).
+  const availability = useQuery({
+    queryKey: ["table-availability", selectedDate],
+    queryFn: () => getTableAvailability({ data: { date: selectedDate! } }),
+    enabled: selectedDate !== null,
+    staleTime: 15_000,
+  });
+  const remainingAt = (slot: string) => availability.data?.[slot] ?? MAX_GUESTS_PER_SLOT;
+  const slotOpen = (slot: string) => selectedDate !== null && isSlotBookable(selectedDate, slot, now) && remainingAt(slot) >= partySize;
+
+  // Byter man antal personer och vald tid blir för trång tas valet bort.
+  useEffect(() => {
+    if (time && selectedDate && !slotOpen(time)) setTime(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partySize, availability.data]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -159,7 +176,9 @@ function BookTablePage() {
                 <p className="mb-3 text-sm text-muted-foreground first-letter:uppercase">{formatDateLong(selectedDate)}</p>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Tider">
                   {slots.map((slot) => {
-                    const available = isSlotBookable(selectedDate, slot, now);
+                    const available = slotOpen(slot);
+                    const left = remainingAt(slot);
+                    const full = isSlotBookable(selectedDate, slot, now) && left === 0;
                     return (
                       <button
                         key={slot}
@@ -168,12 +187,15 @@ function BookTablePage() {
                         aria-pressed={time === slot}
                         onClick={() => setTime(slot)}
                         className={chip(time === slot, !available)}
+                        title={full ? "Fullbokat" : !available && left < partySize ? `Bara ${left} platser kvar` : undefined}
                       >
                         {slot}
+                        {full && <span className="block text-[10px] leading-none">Fullt</span>}
                       </button>
                     );
                   })}
                 </div>
+                <p className="mt-3 text-xs text-muted-foreground">Gråa tider är fullbokade eller för nära i tid. Vi tar emot högst {MAX_GUESTS_PER_SLOT} gäster per tid.</p>
               </>
             )}
           </div>

@@ -232,6 +232,16 @@ export type Database = {
         }
         Returns: string
       }
+      table_slot_load: {
+        Args: {
+          p_from: string
+          p_to: string
+        }
+        Returns: {
+          booked: number
+          starts_at: string
+        }[]
+      }
       book_tasting: {
         Args: {
           p_guest_email: string
