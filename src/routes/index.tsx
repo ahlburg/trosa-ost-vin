@@ -31,6 +31,7 @@ function Index() {
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <Button asChild variant="secondary" size="lg"><Link to="/meny">Se menyn</Link></Button>
+          <Button asChild variant="secondary" size="lg"><Link to="/vinlista">Se vinlistan</Link></Button>
           <Button asChild variant="outline" size="lg" className="border-ink-foreground/70 bg-transparent text-ink-foreground hover:bg-ink-foreground/15 hover:text-ink-foreground"><Link to="/besok">Hitta hit</Link></Button>
         </div>
         </div>
