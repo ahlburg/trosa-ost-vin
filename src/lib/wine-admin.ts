@@ -1,0 +1,90 @@
+import { z } from "zod";
+
+export const WINE_CATEGORIES = ["Vitt", "Rött", "Rosé", "Orange", "Mousserande", "Sött / Starkvin"] as const;
+
+export const WINE_VINTAGES = [
+  "NV",
+  ...Array.from({ length: 2026 - 1970 + 1 }, (_, i) => String(2026 - i)),
+] as const;
+
+// Tomt fält blir null. Kommatecken godtas som decimaltecken.
+const optionalText = (max: number, message: string) =>
+  z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    z.string().trim().max(max, message).nullable(),
+  );
+
+const number = (opts: { min?: number; max?: number; int?: boolean }, message: string) =>
+  z.preprocess((v) => (typeof v === "string" ? Number(v.trim().replace(",", ".")) : v), (() => {
+    let n = z.number(message);
+    if (opts.int) n = n.int(message);
+    if (opts.min !== undefined) n = n.min(opts.min, message);
+    if (opts.max !== undefined) n = n.max(opts.max, message);
+    return n;
+  })());
+
+const optionalNumber = (opts: { min?: number; max?: number; int?: boolean }, message: string) =>
+  z.preprocess((v) => (v === "" || v === undefined ? null : v), number(opts, message).nullable());
+
+export const wineInputSchema = z
+  .object({
+    producer: z.string().trim().min(1, "Ange producent.").max(200, "Producenten är för lång."),
+    name: z.string().trim().min(1, "Ange vinets namn.").max(200, "Namnet är för långt."),
+    vintage: z.preprocess(
+      (v) => (v === "" ? null : v),
+      z.enum(WINE_VINTAGES, "Välj en giltig årgång.").nullable(),
+    ),
+    category: z.enum(WINE_CATEGORIES, "Välj en kategori."),
+    country: z.string().trim().min(1, "Ange land.").max(100, "Landet är för långt."),
+    region: optionalText(150, "Regionen är för lång."),
+    grapes: optionalText(300, "Druvor är för långt."),
+    tasting_notes: optionalText(2000, "Smaknoter är för långa."),
+    food_pairing: optionalText(1000, "Matpassning är för lång."),
+    bottle_size_ml: number({ min: 1, max: 20000, int: true }, "Ange flaskstorlek i ml."),
+    bottle_price_inc_vat: number({ min: 0, max: 1000000 }, "Ange pris per flaska."),
+    by_the_glass: z.boolean(),
+    glass_price_inc_vat: optionalNumber({ min: 0, max: 100000 }, "Ange glaspris som ett tal."),
+    glass_pour_ml: optionalNumber({ min: 1, max: 1000, int: true }, "Ange glasvolym i ml."),
+    stock_bottles: number({ min: 0, max: 100000, int: true }, "Lagersaldot måste vara ett heltal."),
+    purchase_price_ex_vat: optionalNumber({ min: 0, max: 1000000 }, "Ange inköpspris som ett tal."),
+    supplier: optionalText(200, "Leverantören är för lång."),
+    storage_location: optionalText(200, "Lagerplatsen är för lång."),
+    synced_with_yabie: z.boolean(),
+  })
+  .refine((w) => !w.by_the_glass || w.glass_price_inc_vat !== null, {
+    message: "Ange glaspris när vinet serveras per glas.",
+    path: ["glass_price_inc_vat"],
+  });
+
+export type WineInput = z.infer<typeof wineInputSchema>;
+
+export const saveWineSchema = z.object({
+  id: z.string().uuid().optional(),
+  wine: wineInputSchema,
+});
+
+export type AdminWine = {
+  id: string;
+  producer: string;
+  name: string;
+  vintage: string | null;
+  category: string;
+  country: string;
+  region: string | null;
+  grapes: string | null;
+  tasting_notes: string | null;
+  food_pairing: string | null;
+  bottle_size_ml: number;
+  bottle_price_inc_vat: number;
+  by_the_glass: boolean;
+  glass_price_inc_vat: number | null;
+  glass_pour_ml: number | null;
+  stock_bottles: number;
+  purchase_price_ex_vat: number | null;
+  supplier: string | null;
+  storage_location: string | null;
+  synced_with_yabie: boolean;
+  bottle_margin_pct: number | null;
+  utpris_flaska_inkl_moms: number | null;
+  yabie_article_name: string | null;
+};

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, Trash2, Users } from "lucide-react";
@@ -122,6 +122,7 @@ function AdminTastingsPage() {
         <div>
           <p className="text-sm uppercase tracking-[0.25em] text-muted-foreground">Administration</p>
           <h1 className="mt-2 text-4xl text-primary md:text-5xl">Hantera provningar</h1>
+          <Link to="/admin/vin" className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-2">Hantera viner</Link>
         </div>
         <p className="text-sm text-muted-foreground">vin@henrikahlberg.com</p>
       </div>

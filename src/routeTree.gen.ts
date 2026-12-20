@@ -19,6 +19,7 @@ import { Route as PresentkortRouteImport } from './routes/presentkort'
 import { Route as ProvningarRouteImport } from './routes/provningar'
 import { Route as VinlistaRouteImport } from './routes/vinlista'
 import { Route as AuthenticatedAdminProvningarRouteImport } from './routes/_authenticated.admin.provningar'
+import { Route as AuthenticatedAdminVinRouteImport } from './routes/_authenticated.admin.vin'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const AuthenticatedAdminProvningarRoute =
     path: '/admin/provningar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminVinRoute = AuthenticatedAdminVinRouteImport.update({
+  id: '/admin/vin',
+  path: '/admin/vin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
+  '/admin/vin': typeof AuthenticatedAdminVinRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
+  '/admin/vin': typeof AuthenticatedAdminVinRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
   '/_authenticated/admin/provningar': typeof AuthenticatedAdminProvningarRoute
+  '/_authenticated/admin/vin': typeof AuthenticatedAdminVinRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/provningar'
     | '/vinlista'
     | '/admin/provningar'
+    | '/admin/vin'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/provningar'
     | '/vinlista'
     | '/admin/provningar'
+    | '/admin/vin'
   id:
     | '__root__'
     | '/'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/provningar'
     | '/vinlista'
     | '/_authenticated/admin/provningar'
+    | '/_authenticated/admin/vin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -227,15 +239,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProvningarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/vin': {
+      id: '/_authenticated/admin/vin'
+      path: '/admin/vin'
+      fullPath: '/admin/vin'
+      preLoaderRoute: typeof AuthenticatedAdminVinRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminProvningarRoute: typeof AuthenticatedAdminProvningarRoute
+  AuthenticatedAdminVinRoute: typeof AuthenticatedAdminVinRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminProvningarRoute: AuthenticatedAdminProvningarRoute,
+  AuthenticatedAdminVinRoute: AuthenticatedAdminVinRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

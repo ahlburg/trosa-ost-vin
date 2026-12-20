@@ -1,0 +1,302 @@
+import { useMemo, useState, type FormEvent } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { deleteWine, listAdminWines, saveWine } from "@/lib/wines-admin.functions";
+import { WINE_CATEGORIES, WINE_VINTAGES, wineInputSchema, type AdminWine } from "@/lib/wine-admin";
+import { formatPrice } from "@/lib/wines";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+const adminWinesQuery = queryOptions({
+  queryKey: ["admin-wines"],
+  queryFn: () => listAdminWines(),
+});
+
+export const Route = createFileRoute("/_authenticated/admin/vin")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(adminWinesQuery),
+  head: () => ({
+    meta: [
+      { title: "Hantera viner | Trosa Ost & Vin" },
+      { name: "description", content: "Redigera vinlistan för Trosa Ost & Vin." },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+  }),
+  component: AdminWinesPage,
+  errorComponent: ({ error, reset }) => (
+    <section className="mx-auto max-w-3xl px-6 py-24" role="alert">
+      <h1 className="text-3xl text-primary">Vinerna kunde inte laddas</h1>
+      <p className="mt-4 text-muted-foreground">{error instanceof Error ? error.message : "Okänt fel."}</p>
+      <div className="mt-6 flex gap-3">
+        <Button onClick={() => reset()}>Försök igen</Button>
+        <Button asChild variant="outline"><a href="/">Till startsidan</a></Button>
+      </div>
+    </section>
+  ),
+});
+
+type FormValues = {
+  producer: string; name: string; vintage: string; category: string; country: string;
+  region: string; grapes: string; tasting_notes: string; food_pairing: string;
+  bottle_size_ml: string; bottle_price_inc_vat: string; by_the_glass: boolean;
+  glass_price_inc_vat: string; glass_pour_ml: string; stock_bottles: string;
+  purchase_price_ex_vat: string; supplier: string; storage_location: string; synced_with_yabie: boolean;
+};
+
+const EMPTY: FormValues = {
+  producer: "", name: "", vintage: "", category: "", country: "", region: "", grapes: "",
+  tasting_notes: "", food_pairing: "", bottle_size_ml: "750", bottle_price_inc_vat: "",
+  by_the_glass: false, glass_price_inc_vat: "", glass_pour_ml: "", stock_bottles: "0",
+  purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false,
+};
+
+const str = (v: string | number | null) => (v === null ? "" : String(v));
+
+function toForm(w: AdminWine): FormValues {
+  return {
+    producer: w.producer, name: w.name, vintage: str(w.vintage), category: w.category, country: w.country,
+    region: str(w.region), grapes: str(w.grapes), tasting_notes: str(w.tasting_notes), food_pairing: str(w.food_pairing),
+    bottle_size_ml: str(w.bottle_size_ml), bottle_price_inc_vat: str(w.bottle_price_inc_vat), by_the_glass: w.by_the_glass,
+    glass_price_inc_vat: str(w.glass_price_inc_vat), glass_pour_ml: str(w.glass_pour_ml), stock_bottles: str(w.stock_bottles),
+    purchase_price_ex_vat: str(w.purchase_price_ex_vat), supplier: str(w.supplier), storage_location: str(w.storage_location),
+    synced_with_yabie: w.synced_with_yabie,
+  };
+}
+
+const selectClass =
+  "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function AdminWinesPage() {
+  const { data: wines } = useSuspenseQuery(adminWinesQuery);
+  const queryClient = useQueryClient();
+  const runSave = useServerFn(saveWine);
+  const runDelete = useServerFn(deleteWine);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [editing, setEditing] = useState<{ id?: string; wine?: AdminWine } | null>(null);
+  const [values, setValues] = useState<FormValues>(EMPTY);
+  const [busy, setBusy] = useState(false);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return wines.filter(
+      (w) =>
+        (!category || w.category === category) &&
+        (!q || [w.producer, w.name, w.region, w.country, w.grapes].some((f) => f?.toLowerCase().includes(q))),
+    );
+  }, [wines, search, category]);
+
+  function openNew() {
+    setValues(EMPTY);
+    setEditing({});
+  }
+  function openEdit(wine: AdminWine) {
+    setValues(toForm(wine));
+    setEditing({ id: wine.id, wine });
+  }
+  function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
+
+  async function refresh() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin-wines"] }),
+      queryClient.invalidateQueries({ queryKey: ["wines"] }),
+    ]);
+  }
+
+  async function handleSave(event: FormEvent) {
+    event.preventDefault();
+    const parsed = wineInputSchema.safeParse(values);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Kontrollera uppgifterna.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await runSave({ data: { id: editing?.id, wine: parsed.data } });
+      await refresh();
+      setEditing(null);
+      toast.success(editing?.id ? "Vinet är uppdaterat." : "Vinet är tillagt.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Vinet kunde inte sparas.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDelete(wine: AdminWine) {
+    if (!window.confirm(`Ta bort ${wine.producer} – ${wine.name}${wine.vintage ? ` ${wine.vintage}` : ""}?`)) return;
+    setBusy(true);
+    try {
+      await runDelete({ data: { id: wine.id } });
+      await refresh();
+      setEditing(null);
+      toast.success("Vinet har tagits bort.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Vinet kunde inte tas bort.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field = (id: string, label: string, input: React.ReactNode, hint?: string) => (
+    <div>
+      <label className="mb-1.5 block text-sm font-medium" htmlFor={id}>{label}</label>
+      {input}
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  );
+  const text = (key: keyof FormValues & string, label: string, extra: { required?: boolean; inputMode?: "decimal" | "numeric"; hint?: string } = {}) =>
+    field(
+      `w-${key}`,
+      label + (extra.required ? " *" : ""),
+      <Input id={`w-${key}`} value={values[key] as string} inputMode={extra.inputMode}
+        onChange={(e) => set(key, e.target.value as never)} />,
+      extra.hint,
+    );
+
+  const wine = editing?.wine;
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-12 md:py-16">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-8">
+        <div>
+          <p className="text-sm uppercase tracking-[0.25em] text-muted-foreground">Administration</p>
+          <h1 className="mt-2 text-4xl text-primary md:text-5xl">Hantera viner</h1>
+          <nav className="mt-3 flex gap-4 text-sm">
+            <Link to="/admin/provningar" className="text-muted-foreground underline underline-offset-2">Provningar och bokningar</Link>
+            <Link to="/vinlista" className="text-muted-foreground underline underline-offset-2">Visa vinlistan</Link>
+          </nav>
+        </div>
+        <Button type="button" onClick={openNew}><Plus aria-hidden="true" /> Nytt vin</Button>
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Input className="max-w-xs" placeholder="Sök producent, namn, region …" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Sök viner" />
+        <select className={`${selectClass} max-w-[14rem]`} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filtrera på kategori">
+          <option value="">Alla kategorier</option>
+          {WINE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <p className="self-center text-sm text-muted-foreground">{visible.length} av {wines.length} viner</p>
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="mt-6 border-y border-border py-8 text-muted-foreground">Inga viner matchar.</p>
+      ) : (
+        <div className="mt-6 overflow-x-auto border border-border bg-card">
+          <table className="w-full text-sm">
+            <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="p-3">Vin</th><th className="p-3">Kategori</th><th className="p-3 text-right">Pris</th>
+                <th className="p-3 text-right">Lager</th><th className="p-3"><span className="sr-only">Åtgärder</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {visible.map((w) => (
+                <tr key={w.id}>
+                  <td className="p-3">
+                    <p className="font-medium">{w.producer} – {w.name}{w.vintage ? ` ${w.vintage}` : ""}</p>
+                    <p className="text-xs text-muted-foreground">{[w.region, w.country].filter(Boolean).join(", ")}</p>
+                  </td>
+                  <td className="p-3">{w.category}</td>
+                  <td className="p-3 text-right whitespace-nowrap">
+                    {formatPrice(w.bottle_price_inc_vat)} kr
+                    {w.by_the_glass && w.glass_price_inc_vat !== null && <span className="block text-xs text-muted-foreground">glas {formatPrice(w.glass_price_inc_vat)} kr</span>}
+                  </td>
+                  <td className="p-3 text-right">{w.stock_bottles}</td>
+                  <td className="p-3 text-right">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => openEdit(w)}><Pencil aria-hidden="true" /> Redigera</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{editing?.id ? "Redigera vin" : "Nytt vin"}</DialogTitle>
+            <DialogDescription>Fält med * är obligatoriska. Ändringar syns direkt i vinlistan.</DialogDescription>
+          </DialogHeader>
+          <form className="space-y-5" onSubmit={handleSave}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {text("producer", "Producent", { required: true })}
+              {text("name", "Namn", { required: true })}
+              {field("w-vintage", "Årgång",
+                <select id="w-vintage" className={selectClass} value={values.vintage} onChange={(e) => set("vintage", e.target.value)}>
+                  <option value="">–</option>
+                  {WINE_VINTAGES.map((v) => <option key={v} value={v}>{v}</option>)}
+                </select>)}
+              {field("w-category", "Kategori *",
+                <select id="w-category" className={selectClass} value={values.category} onChange={(e) => set("category", e.target.value)} required>
+                  <option value="">Välj …</option>
+                  {WINE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>)}
+              {text("country", "Land", { required: true })}
+              {text("region", "Region")}
+            </div>
+            {text("grapes", "Druvor")}
+            {field("w-tasting_notes", "Smaknoter", <Textarea id="w-tasting_notes" rows={3} value={values.tasting_notes} onChange={(e) => set("tasting_notes", e.target.value)} />)}
+            {field("w-food_pairing", "Passar till", <Textarea id="w-food_pairing" rows={2} value={values.food_pairing} onChange={(e) => set("food_pairing", e.target.value)} />)}
+
+            <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
+              {text("bottle_price_inc_vat", "Pris per flaska inkl. moms (kr)", { required: true, inputMode: "decimal" })}
+              {text("bottle_size_ml", "Flaskstorlek (ml)", { required: true, inputMode: "numeric" })}
+              {text("stock_bottles", "Lagersaldo (flaskor)", { required: true, inputMode: "numeric" })}
+              {text("purchase_price_ex_vat", "Inköpspris exkl. moms (kr)", { inputMode: "decimal" })}
+              {text("supplier", "Leverantör")}
+              {text("storage_location", "Lagerplats")}
+            </div>
+
+            <div className="space-y-4 border-t border-border pt-5">
+              <label className="flex items-center gap-3 text-sm font-medium">
+                <Checkbox checked={values.by_the_glass} onCheckedChange={(c) => set("by_the_glass", c === true)} />
+                Serveras per glas
+              </label>
+              {values.by_the_glass && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {text("glass_price_inc_vat", "Glaspris inkl. moms (kr) *", { inputMode: "decimal" })}
+                  {text("glass_pour_ml", "Glasvolym (ml)", { inputMode: "numeric" })}
+                </div>
+              )}
+              <label className="flex items-center gap-3 text-sm font-medium">
+                <Checkbox checked={values.synced_with_yabie} onCheckedChange={(c) => set("synced_with_yabie", c === true)} />
+                Synkad med Yabie
+              </label>
+            </div>
+
+            {wine && (
+              <dl className="grid gap-2 border-t border-border pt-5 text-sm text-muted-foreground sm:grid-cols-3">
+                <div><dt className="text-xs uppercase tracking-wider">Marginal</dt><dd>{wine.bottle_margin_pct === null ? "–" : `${wine.bottle_margin_pct} %`}</dd></div>
+                <div><dt className="text-xs uppercase tracking-wider">Utpris inkl. moms</dt><dd>{wine.utpris_flaska_inkl_moms === null ? "–" : `${formatPrice(wine.utpris_flaska_inkl_moms)} kr`}</dd></div>
+                <div><dt className="text-xs uppercase tracking-wider">Artikelnamn Yabie</dt><dd>{wine.yabie_article_name ?? "–"}</dd></div>
+                <p className="text-xs sm:col-span-3">Beräknas automatiskt och kan inte ändras här.</p>
+              </dl>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+              <div className="flex gap-3">
+                <Button type="submit" disabled={busy}>{busy ? "Sparar …" : "Spara"}</Button>
+                <Button type="button" variant="outline" disabled={busy} onClick={() => setEditing(null)}>Avbryt</Button>
+              </div>
+              {wine && (
+                <Button type="button" variant="ghost" disabled={busy} onClick={() => handleDelete(wine)}>
+                  <Trash2 aria-hidden="true" /> Ta bort vin
+                </Button>
+              )}
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}

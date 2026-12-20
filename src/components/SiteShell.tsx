@@ -51,7 +51,10 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
             {user ? (
               <div className="flex items-center gap-2">
                 <Button asChild variant="outline" size="sm">
-                  <Link to="/admin/provningar">Hantera provningar</Link>
+                  <Link to="/admin/provningar">Provningar</Link>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/admin/vin">Viner</Link>
                 </Button>
                 <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>Logga ut</Button>
               </div>

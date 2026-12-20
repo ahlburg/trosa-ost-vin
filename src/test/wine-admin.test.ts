@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { WINE_VINTAGES, wineInputSchema } from "@/lib/wine-admin";
+
+const base = {
+  producer: "Château Bouscassé", name: "Madiran", vintage: "1999", category: "Rött", country: "Frankrike",
+  region: "", grapes: "", tasting_notes: "", food_pairing: "", bottle_size_ml: "750", bottle_price_inc_vat: "925,50",
+  by_the_glass: false, glass_price_inc_vat: "", glass_pour_ml: "", stock_bottles: "3",
+  purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false,
+};
+
+describe("wineInputSchema", () => {
+  it("gör tomma fält till null och tolkar kommatecken som decimaltecken", () => {
+    const r = wineInputSchema.parse(base);
+    expect(r.region).toBeNull();
+    expect(r.purchase_price_ex_vat).toBeNull();
+    expect(r.bottle_price_inc_vat).toBe(925.5);
+    expect(r.bottle_size_ml).toBe(750);
+  });
+  it("har årgångarna NV och 2026 ned till 1970", () => {
+    expect(WINE_VINTAGES[0]).toBe("NV");
+    expect(WINE_VINTAGES[1]).toBe("2026");
+    expect(WINE_VINTAGES.at(-1)).toBe("1970");
+    expect(WINE_VINTAGES).toHaveLength(1 + 57);
+  });
+  it("avvisar okänd kategori och saknade obligatoriska fält", () => {
+    expect(wineInputSchema.safeParse({ ...base, category: "Öl" }).success).toBe(false);
+    expect(wineInputSchema.safeParse({ ...base, producer: " " }).success).toBe(false);
+    expect(wineInputSchema.safeParse({ ...base, bottle_price_inc_vat: "abc" }).success).toBe(false);
+  });
+  it("kräver glaspris när vinet serveras per glas", () => {
+    expect(wineInputSchema.safeParse({ ...base, by_the_glass: true }).success).toBe(false);
+    expect(wineInputSchema.safeParse({ ...base, by_the_glass: true, glass_price_inc_vat: "135" }).success).toBe(true);
+  });
+});

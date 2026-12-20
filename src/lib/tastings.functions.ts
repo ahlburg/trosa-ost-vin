@@ -1,14 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getSupabaseConfig } from "@/integrations/supabase/config";
+import { assertAdmin } from "@/lib/admin-auth";
 import { sendBookingEmails } from "@/lib/booking-email";
 import { bookingInputSchema, tastingInputSchema } from "@/lib/tasting-schemas";
-
-type TypedSupabase = SupabaseClient<Database>;
 
 function createPublicClient() {
   const { url, key } = getSupabaseConfig();
@@ -25,18 +24,6 @@ function createPublicClient() {
       },
     },
   });
-}
-
-async function assertAdmin(supabase: TypedSupabase, userId: string) {
-  const { error: bootstrapError } = await supabase.rpc("bootstrap_owner_role");
-  if (bootstrapError) throw new Error("Behörigheten kunde inte kontrolleras.");
-
-  const { data: isAdmin, error } = await supabase.rpc("has_role", {
-    _user_id: userId,
-    _role: "admin",
-  });
-  if (error) throw new Error("Behörigheten kunde inte kontrolleras.");
-  if (!isAdmin) throw new Error("Endast barens administratör kan hantera provningar.");
 }
 
 export const listUpcomingTastings = createServerFn({ method: "GET" }).handler(async () => {
