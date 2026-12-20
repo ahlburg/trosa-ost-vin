@@ -122,7 +122,7 @@ function AdminTastingsPage() {
         <div>
           <p className="text-sm uppercase tracking-[0.25em] text-muted-foreground">Administration</p>
           <h1 className="mt-2 text-4xl text-primary md:text-5xl">Hantera provningar</h1>
-          <Link to="/admin/vin" className="mt-3 inline-block text-sm text-muted-foreground underline underline-offset-2">Hantera viner</Link>
+          <span className="mt-3 flex gap-4 text-sm"><Link to="/admin/bord" className="text-muted-foreground underline underline-offset-2">Bordsbokningar</Link><Link to="/admin/vin" className="text-muted-foreground underline underline-offset-2">Hantera viner</Link></span>
         </div>
         <p className="text-sm text-muted-foreground">vin@henrikahlberg.com</p>
       </div>

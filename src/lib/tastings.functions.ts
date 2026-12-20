@@ -1,30 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { getSupabaseConfig } from "@/integrations/supabase/config";
+import { createPublicClient } from "@/lib/public-client";
 import { assertAdmin } from "@/lib/admin-auth";
 import { sendBookingEmails } from "@/lib/booking-email";
 import { bookingInputSchema, tastingInputSchema } from "@/lib/tasting-schemas";
-
-function createPublicClient() {
-  const { url, key } = getSupabaseConfig();
-  return createClient<Database>(url, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const headers = new Headers(init?.headers);
-        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
-          headers.delete("Authorization");
-        }
-        headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
-}
 
 export const listUpcomingTastings = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = createPublicClient();

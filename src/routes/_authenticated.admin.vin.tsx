@@ -217,6 +217,7 @@ function AdminWinesPage() {
           <h1 className="mt-2 text-4xl text-primary md:text-5xl">Hantera viner</h1>
           <nav className="mt-3 flex gap-4 text-sm">
             <Link to="/admin/provningar" className="text-muted-foreground underline underline-offset-2">Provningar och bokningar</Link>
+            <Link to="/admin/bord" className="text-muted-foreground underline underline-offset-2">Bordsbokningar</Link>
             <Link to="/vinlista" className="text-muted-foreground underline underline-offset-2">Visa vinlistan</Link>
           </nav>
         </div>

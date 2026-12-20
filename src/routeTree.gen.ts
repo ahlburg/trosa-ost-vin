@@ -13,11 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BesokRouteImport } from './routes/besok'
+import { Route as BokaBordRouteImport } from './routes/boka-bord'
 import { Route as MenyRouteImport } from './routes/meny'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as PresentkortRouteImport } from './routes/presentkort'
 import { Route as ProvningarRouteImport } from './routes/provningar'
 import { Route as VinlistaRouteImport } from './routes/vinlista'
+import { Route as AuthenticatedAdminBordRouteImport } from './routes/_authenticated.admin.bord'
 import { Route as AuthenticatedAdminProvningarRouteImport } from './routes/_authenticated.admin.provningar'
 import { Route as AuthenticatedAdminVinRouteImport } from './routes/_authenticated.admin.vin'
 
@@ -38,6 +40,11 @@ const AuthRoute = AuthRouteImport.update({
 const BesokRoute = BesokRouteImport.update({
   id: '/besok',
   path: '/besok',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BokaBordRoute = BokaBordRouteImport.update({
+  id: '/boka-bord',
+  path: '/boka-bord',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MenyRoute = MenyRouteImport.update({
@@ -65,6 +72,11 @@ const VinlistaRoute = VinlistaRouteImport.update({
   path: '/vinlista',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminBordRoute = AuthenticatedAdminBordRouteImport.update({
+  id: '/admin/bord',
+  path: '/admin/bord',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminProvningarRoute =
   AuthenticatedAdminProvningarRouteImport.update({
     id: '/admin/provningar',
@@ -81,11 +93,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/besok': typeof BesokRoute
+  '/boka-bord': typeof BokaBordRoute
   '/meny': typeof MenyRoute
   '/om-oss': typeof OmOssRoute
   '/presentkort': typeof PresentkortRoute
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
+  '/admin/bord': typeof AuthenticatedAdminBordRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
 }
@@ -93,11 +107,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/besok': typeof BesokRoute
+  '/boka-bord': typeof BokaBordRoute
   '/meny': typeof MenyRoute
   '/om-oss': typeof OmOssRoute
   '/presentkort': typeof PresentkortRoute
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
+  '/admin/bord': typeof AuthenticatedAdminBordRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
 }
@@ -107,11 +123,13 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/besok': typeof BesokRoute
+  '/boka-bord': typeof BokaBordRoute
   '/meny': typeof MenyRoute
   '/om-oss': typeof OmOssRoute
   '/presentkort': typeof PresentkortRoute
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
+  '/_authenticated/admin/bord': typeof AuthenticatedAdminBordRoute
   '/_authenticated/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/_authenticated/admin/vin': typeof AuthenticatedAdminVinRoute
 }
@@ -121,11 +139,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/besok'
+    | '/boka-bord'
     | '/meny'
     | '/om-oss'
     | '/presentkort'
     | '/provningar'
     | '/vinlista'
+    | '/admin/bord'
     | '/admin/provningar'
     | '/admin/vin'
   fileRoutesByTo: FileRoutesByTo
@@ -133,11 +153,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/besok'
+    | '/boka-bord'
     | '/meny'
     | '/om-oss'
     | '/presentkort'
     | '/provningar'
     | '/vinlista'
+    | '/admin/bord'
     | '/admin/provningar'
     | '/admin/vin'
   id:
@@ -146,11 +168,13 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/besok'
+    | '/boka-bord'
     | '/meny'
     | '/om-oss'
     | '/presentkort'
     | '/provningar'
     | '/vinlista'
+    | '/_authenticated/admin/bord'
     | '/_authenticated/admin/provningar'
     | '/_authenticated/admin/vin'
   fileRoutesById: FileRoutesById
@@ -160,6 +184,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BesokRoute: typeof BesokRoute
+  BokaBordRoute: typeof BokaBordRoute
   MenyRoute: typeof MenyRoute
   OmOssRoute: typeof OmOssRoute
   PresentkortRoute: typeof PresentkortRoute
@@ -197,6 +222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BesokRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/boka-bord': {
+      id: '/boka-bord'
+      path: '/boka-bord'
+      fullPath: '/boka-bord'
+      preLoaderRoute: typeof BokaBordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/meny': {
       id: '/meny'
       path: '/meny'
@@ -232,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VinlistaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/bord': {
+      id: '/_authenticated/admin/bord'
+      path: '/admin/bord'
+      fullPath: '/admin/bord'
+      preLoaderRoute: typeof AuthenticatedAdminBordRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/provningar': {
       id: '/_authenticated/admin/provningar'
       path: '/admin/provningar'
@@ -250,11 +289,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminBordRoute: typeof AuthenticatedAdminBordRoute
   AuthenticatedAdminProvningarRoute: typeof AuthenticatedAdminProvningarRoute
   AuthenticatedAdminVinRoute: typeof AuthenticatedAdminVinRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminBordRoute: AuthenticatedAdminBordRoute,
   AuthenticatedAdminProvningarRoute: AuthenticatedAdminProvningarRoute,
   AuthenticatedAdminVinRoute: AuthenticatedAdminVinRoute,
 }
@@ -267,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BesokRoute: BesokRoute,
+  BokaBordRoute: BokaBordRoute,
   MenyRoute: MenyRoute,
   OmOssRoute: OmOssRoute,
   PresentkortRoute: PresentkortRoute,

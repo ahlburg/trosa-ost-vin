@@ -68,13 +68,14 @@ async function getResendKey(): Promise<string | undefined> {
   }
 }
 
-export async function sendBookingEmails(b: BookingMail): Promise<void> {
+type Mail = { from: string; to: string[]; reply_to: string; subject: string; text: string; html: string };
+
+async function sendMails(messages: Mail[]): Promise<void> {
   const apiKey = await getResendKey();
   if (!apiKey) {
-    console.warn("[mejl] RESEND_API_KEY saknas, bokningsmejl skickas inte.");
+    console.warn("[mejl] RESEND_API_KEY saknas, mejl skickas inte.");
     return;
   }
-  const messages = [buildGuestMail(b), buildOwnerMail(b)];
   await Promise.all(
     messages.map(async (message) => {
       try {
@@ -89,4 +90,49 @@ export async function sendBookingEmails(b: BookingMail): Promise<void> {
       }
     }),
   );
+}
+
+export async function sendBookingEmails(b: BookingMail): Promise<void> {
+  await sendMails([buildGuestMail(b), buildOwnerMail(b)]);
+}
+
+// ---- Bordsbokning ----
+const TABLE_OWNER = "bokning@henrikahlberg.com";
+
+export type TableBookingMail = {
+  guestName: string;
+  guestEmail: string;
+  partySize: number;
+  startsAt: string;
+  comment: string;
+};
+
+export function buildTableGuestMail(b: TableBookingMail): Mail {
+  const when = formatWhen(b.startsAt);
+  const people = b.partySize === 1 ? "1 person" : `${b.partySize} personer`;
+  return {
+    from: FROM,
+    to: [b.guestEmail],
+    reply_to: TABLE_OWNER,
+    subject: `Bordsbokning ${when}`,
+    text: `Hej ${b.guestName}!\n\nVi har bokat bord för ${people}, ${when}.\n\nVälkommen till Trosa Ost & Vin på Trosa torg!\nSvara på det här mejlet om du behöver ändra eller avboka.`,
+    html: `<p>Hej ${escapeHtml(b.guestName)}!</p><p>Vi har bokat bord för <strong>${people}</strong>, <strong>${escapeHtml(when)}</strong>.</p><p>Välkommen till Trosa Ost &amp; Vin på Trosa torg!<br>Svara på det här mejlet om du behöver ändra eller avboka.</p>`,
+  };
+}
+
+export function buildTableOwnerMail(b: TableBookingMail): Mail {
+  const when = formatWhen(b.startsAt);
+  const comment = b.comment ? `\nMeddelande: ${b.comment}` : "";
+  return {
+    from: FROM,
+    to: [TABLE_OWNER],
+    reply_to: b.guestEmail,
+    subject: `Ny bordsbokning: ${when}, ${b.partySize} pers`,
+    text: `${b.guestName} (${b.guestEmail}) har bokat bord för ${b.partySize} person(er), ${when}.${comment}`,
+    html: `<p><strong>${escapeHtml(b.guestName)}</strong> (${escapeHtml(b.guestEmail)}) har bokat bord för <strong>${b.partySize}</strong> person(er), <strong>${escapeHtml(when)}</strong>.</p>${b.comment ? `<p>Meddelande: ${escapeHtml(b.comment)}</p>` : ""}`,
+  };
+}
+
+export async function sendTableBookingEmails(b: TableBookingMail): Promise<void> {
+  await sendMails([buildTableOwnerMail(b), buildTableGuestMail(b)]);
 }

@@ -15,6 +15,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      table_bookings: {
+        Row: {
+          comment: string | null
+          created_at: string
+          guest_email: string
+          guest_name: string
+          id: string
+          party_size: number
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          guest_email: string
+          guest_name: string
+          id?: string
+          party_size: number
+          starts_at: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          guest_email?: string
+          guest_name?: string
+          id?: string
+          party_size?: number
+          starts_at?: string
+        }
+        Relationships: []
+      }
       tasting_bookings: {
         Row: {
           created_at: string
@@ -191,6 +222,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      book_table: {
+        Args: {
+          p_comment?: string
+          p_guest_email: string
+          p_guest_name: string
+          p_party_size: number
+          p_starts_at: string
+        }
+        Returns: string
+      }
       book_tasting: {
         Args: {
           p_guest_email: string

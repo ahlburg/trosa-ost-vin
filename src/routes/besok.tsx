@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { GenreImage } from "@/components/GenreImage";
 import { Button } from "@/components/ui/button";
 
@@ -43,7 +43,7 @@ function Besok() {
           />
         )}
         <Button asChild size="lg" className="mt-6">
-          <a href="https://topfood.app/book/2jz/trosa-ost-vin">Boka bord</a>
+          <Link to="/boka-bord">Boka bord</Link>
         </Button>
         <p className="mt-8">Bord för 1–6 personer: ring <a className="text-primary underline" href="tel:0709131104">070-913 11 04</a> eller mejla <a className="text-primary underline" href="mailto:hej@trosaostochvin.se">hej@trosaostochvin.se</a>. Vi sparar alltid plats för drop-in vid baren.</p>
       </div>
