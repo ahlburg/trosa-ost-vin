@@ -10,7 +10,7 @@ export const WINE_VINTAGES = [
 // Tomt fält blir null. Kommatecken godtas som decimaltecken.
 const optionalText = (max: number, message: string) =>
   z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+    (v) => (v === undefined || (typeof v === "string" && v.trim() === "") ? null : v),
     z.string().trim().max(max, message).nullable(),
   );
 
@@ -40,6 +40,7 @@ export const wineInputSchema = z
     grapes: optionalText(300, "Druvor är för långt."),
     tasting_notes: optionalText(2000, "Smaknoter är för långa."),
     food_pairing: optionalText(1000, "Matpassning är för lång."),
+    image_url: optionalText(500, "Bildadressen är för lång."),
     bottle_size_ml: number({ min: 1, max: 20000, int: true }, "Ange flaskstorlek i ml."),
     bottle_price_inc_vat: number({ min: 0, max: 1000000 }, "Ange pris per flaska."),
     by_the_glass: z.boolean(),
@@ -74,6 +75,7 @@ export type AdminWine = {
   grapes: string | null;
   tasting_notes: string | null;
   food_pairing: string | null;
+  image_url: string | null;
   bottle_size_ml: number;
   bottle_price_inc_vat: number;
   by_the_glass: boolean;
@@ -88,3 +90,21 @@ export type AdminWine = {
   utpris_flaska_inkl_moms: number | null;
   yabie_article_name: string | null;
 };
+
+export const WINE_IMAGE_BUCKET = "viner";
+export const MAX_WINE_IMAGE_BYTES = 5 * 1024 * 1024;
+
+export function wineImagePrefix(supabaseUrl: string): string {
+  return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${WINE_IMAGE_BUCKET}/`;
+}
+
+// Bildadressen måste peka på vår egen bucket. Annars kan en gäst-länk smugglas in i vinlistan.
+export function isOwnWineImage(url: string, supabaseUrl: string): boolean {
+  return url.startsWith(wineImagePrefix(supabaseUrl)) && !url.includes("..");
+}
+
+// Filnamnet i bucketen, eller null om adressen inte är en av våra bilder.
+export function wineImagePath(url: string | null, supabaseUrl: string): string | null {
+  if (!url || !isOwnWineImage(url, supabaseUrl)) return null;
+  return decodeURIComponent(url.slice(wineImagePrefix(supabaseUrl).length).split("?")[0] ?? "") || null;
+}

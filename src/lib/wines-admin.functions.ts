@@ -3,7 +3,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin-auth";
-import { saveWineSchema, type AdminWine } from "@/lib/wine-admin";
+import { getSupabaseConfig } from "@/integrations/supabase/config";
+import { isOwnWineImage, saveWineSchema, type AdminWine } from "@/lib/wine-admin";
 
 export const listAdminWines = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -26,6 +27,9 @@ export const saveWine = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
+    if (data.wine.image_url && !isOwnWineImage(data.wine.image_url, getSupabaseConfig().url)) {
+      throw new Error("Bilden måste vara uppladdad via sidan.");
+    }
     const query = data.id
       ? supabase.from("wines").update(data.wine).eq("id", data.id)
       : supabase.from("wines").insert(data.wine);

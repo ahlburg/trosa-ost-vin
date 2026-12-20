@@ -13,6 +13,8 @@ function wine(overrides: Partial<WineRow>): WineRow {
     region: null,
     grapes: null,
     tasting_notes: null,
+    food_pairing: null,
+    image_url: null,
     bottle_size_ml: 750,
     bottle_price_inc_vat: 500,
     by_the_glass: false,

@@ -6,7 +6,9 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteWine, listAdminWines, saveWine } from "@/lib/wines-admin.functions";
-import { WINE_CATEGORIES, WINE_VINTAGES, wineInputSchema, type AdminWine } from "@/lib/wine-admin";
+import { WINE_CATEGORIES, WINE_VINTAGES, wineImagePath, wineInputSchema, type AdminWine } from "@/lib/wine-admin";
+import { removeWineImageFile, uploadWineImage } from "@/lib/wine-image";
+import { getSupabaseConfig } from "@/integrations/supabase/config";
 import { formatPrice } from "@/lib/wines";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/admin/vin")({
 
 type FormValues = {
   producer: string; name: string; vintage: string; category: string; country: string;
-  region: string; grapes: string; tasting_notes: string; food_pairing: string;
+  region: string; grapes: string; tasting_notes: string; food_pairing: string; image_url: string;
   bottle_size_ml: string; bottle_price_inc_vat: string; by_the_glass: boolean;
   glass_price_inc_vat: string; glass_pour_ml: string; stock_bottles: string;
   purchase_price_ex_vat: string; supplier: string; storage_location: string; synced_with_yabie: boolean;
@@ -51,7 +53,7 @@ type FormValues = {
 
 const EMPTY: FormValues = {
   producer: "", name: "", vintage: "", category: "", country: "", region: "", grapes: "",
-  tasting_notes: "", food_pairing: "", bottle_size_ml: "750", bottle_price_inc_vat: "",
+  tasting_notes: "", food_pairing: "", image_url: "", bottle_size_ml: "750", bottle_price_inc_vat: "",
   by_the_glass: false, glass_price_inc_vat: "", glass_pour_ml: "", stock_bottles: "0",
   purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false,
 };
@@ -61,7 +63,7 @@ const str = (v: string | number | null) => (v === null ? "" : String(v));
 function toForm(w: AdminWine): FormValues {
   return {
     producer: w.producer, name: w.name, vintage: str(w.vintage), category: w.category, country: w.country,
-    region: str(w.region), grapes: str(w.grapes), tasting_notes: str(w.tasting_notes), food_pairing: str(w.food_pairing),
+    region: str(w.region), grapes: str(w.grapes), tasting_notes: str(w.tasting_notes), food_pairing: str(w.food_pairing), image_url: str(w.image_url),
     bottle_size_ml: str(w.bottle_size_ml), bottle_price_inc_vat: str(w.bottle_price_inc_vat), by_the_glass: w.by_the_glass,
     glass_price_inc_vat: str(w.glass_price_inc_vat), glass_pour_ml: str(w.glass_pour_ml), stock_bottles: str(w.stock_bottles),
     purchase_price_ex_vat: str(w.purchase_price_ex_vat), supplier: str(w.supplier), storage_location: str(w.storage_location),
@@ -82,6 +84,9 @@ function AdminWinesPage() {
   const [editing, setEditing] = useState<{ id?: string; wine?: AdminWine } | null>(null);
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  // Filer som laddats upp i den här dialogen men ännu inte sparats. De städas bort vid Avbryt.
+  const [pendingUploads, setPendingUploads] = useState<string[]>([]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -94,11 +99,32 @@ function AdminWinesPage() {
 
   function openNew() {
     setValues(EMPTY);
+    setPendingUploads([]);
     setEditing({});
   }
   function openEdit(wine: AdminWine) {
     setValues(toForm(wine));
+    setPendingUploads([]);
     setEditing({ id: wine.id, wine });
+  }
+  function closeDialog() {
+    // Ej sparade uppladdningar tas bort så att lagringen inte fylls med oanvända bilder.
+    void Promise.all(pendingUploads.map((path) => removeWineImageFile(path)));
+    setPendingUploads([]);
+    setEditing(null);
+  }
+  async function handleImageChosen(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { url, path } = await uploadWineImage(file);
+      setPendingUploads((p) => [...p, path]);
+      set("image_url", url);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Bilden kunde inte laddas upp.");
+    } finally {
+      setUploading(false);
+    }
   }
   function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -121,6 +147,14 @@ function AdminWinesPage() {
     setBusy(true);
     try {
       await runSave({ data: { id: editing?.id, wine: parsed.data } });
+      // Städa: den gamla bilden om den bytts ut eller tagits bort, och uppladdningar som inte används.
+      const baseUrl = getSupabaseConfig().url;
+      const keep = wineImagePath(parsed.data.image_url, baseUrl);
+      const oldPath = wineImagePath(editing?.wine?.image_url ?? null, baseUrl);
+      const toRemove = pendingUploads.filter((p) => p !== keep);
+      if (oldPath && oldPath !== keep) toRemove.push(oldPath);
+      await Promise.all(toRemove.map((path) => removeWineImageFile(path)));
+      setPendingUploads([]);
       await refresh();
       setEditing(null);
       toast.success(editing?.id ? "Vinet är uppdaterat." : "Vinet är tillagt.");
@@ -136,6 +170,9 @@ function AdminWinesPage() {
     setBusy(true);
     try {
       await runDelete({ data: { id: wine.id } });
+      await removeWineImageFile(wineImagePath(wine.image_url, getSupabaseConfig().url));
+      await Promise.all(pendingUploads.map((path) => removeWineImageFile(path)));
+      setPendingUploads([]);
       await refresh();
       setEditing(null);
       toast.success("Vinet har tagits bort.");
@@ -221,7 +258,7 @@ function AdminWinesPage() {
         </div>
       )}
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && closeDialog()}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editing?.id ? "Redigera vin" : "Nytt vin"}</DialogTitle>
@@ -247,6 +284,25 @@ function AdminWinesPage() {
             {text("grapes", "Druvor")}
             {field("w-tasting_notes", "Smaknoter", <Textarea id="w-tasting_notes" rows={3} value={values.tasting_notes} onChange={(e) => set("tasting_notes", e.target.value)} />)}
             {field("w-food_pairing", "Passar till", <Textarea id="w-food_pairing" rows={2} value={values.food_pairing} onChange={(e) => set("food_pairing", e.target.value)} />)}
+
+            <div>
+              <p className="mb-1.5 text-sm font-medium">Bild på flaskan</p>
+              <div className="flex flex-wrap items-center gap-4">
+                {values.image_url ? (
+                  <img src={values.image_url} alt="Förhandsvisning av flaskan" className="h-28 w-20 rounded border border-border bg-background object-contain" />
+                ) : (
+                  <div className="flex h-28 w-20 items-center justify-center rounded border border-dashed border-border text-xs text-muted-foreground">Ingen bild</div>
+                )}
+                <div className="space-y-2">
+                  <Input id="w-image" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading || busy}
+                    onChange={(e) => { void handleImageChosen(e.target.files?.[0]); e.target.value = ""; }} />
+                  <p className="text-xs text-muted-foreground">{uploading ? "Laddar upp …" : "JPG, PNG eller WebP. Bilden förminskas automatiskt."}</p>
+                  {values.image_url && (
+                    <Button type="button" variant="ghost" size="sm" onClick={() => set("image_url", "")}>Ta bort bild</Button>
+                  )}
+                </div>
+              </div>
+            </div>
 
             <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
               {text("bottle_price_inc_vat", "Pris per flaska inkl. moms (kr)", { required: true, inputMode: "decimal" })}
@@ -285,8 +341,8 @@ function AdminWinesPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
               <div className="flex gap-3">
-                <Button type="submit" disabled={busy}>{busy ? "Sparar …" : "Spara"}</Button>
-                <Button type="button" variant="outline" disabled={busy} onClick={() => setEditing(null)}>Avbryt</Button>
+                <Button type="submit" disabled={busy || uploading}>{busy ? "Sparar …" : "Spara"}</Button>
+                <Button type="button" variant="outline" disabled={busy} onClick={closeDialog}>Avbryt</Button>
               </div>
               {wine && (
                 <Button type="button" variant="ghost" disabled={busy} onClick={() => handleDelete(wine)}>

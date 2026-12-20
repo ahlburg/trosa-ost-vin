@@ -112,6 +112,7 @@ export type Database = {
           glass_price_inc_vat: number | null
           grapes: string | null
           id: string
+          image_url: string | null
           name: string
           producer: string
           purchase_price_ex_vat: number | null
@@ -140,6 +141,7 @@ export type Database = {
           glass_price_inc_vat?: number | null
           grapes?: string | null
           id?: string
+          image_url?: string | null
           name: string
           producer: string
           purchase_price_ex_vat?: number | null
@@ -167,6 +169,7 @@ export type Database = {
           glass_price_inc_vat?: number | null
           grapes?: string | null
           id?: string
+          image_url?: string | null
           name?: string
           producer?: string
           purchase_price_ex_vat?: number | null

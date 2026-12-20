@@ -32,3 +32,18 @@ describe("wineInputSchema", () => {
     expect(wineInputSchema.safeParse({ ...base, by_the_glass: true, glass_price_inc_vat: "135" }).success).toBe(true);
   });
 });
+
+describe("vinbilder", () => {
+  const base = "https://abc.supabase.co";
+  it("godkänner bara bilder i vår egen bucket", async () => {
+    const { isOwnWineImage, wineImagePath } = await import("@/lib/wine-admin");
+    const own = `${base}/storage/v1/object/public/viner/123.webp`;
+    expect(isOwnWineImage(own, base)).toBe(true);
+    expect(isOwnWineImage("https://evil.example/x.png", base)).toBe(false);
+    expect(isOwnWineImage(`${base}/storage/v1/object/public/andra/x.webp`, base)).toBe(false);
+    expect(isOwnWineImage(`${base}/storage/v1/object/public/viner/../hemligt`, base)).toBe(false);
+    expect(wineImagePath(own, base)).toBe("123.webp");
+    expect(wineImagePath("https://evil.example/x.png", base)).toBeNull();
+    expect(wineImagePath(null, base)).toBeNull();
+  });
+});

@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 import { GenreImage } from "@/components/GenreImage";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { listWines } from "@/lib/wines.functions";
 import { formatPrice, formatVolume, groupWines, wineOrigin, type WineRow } from "@/lib/wines";
 
@@ -26,23 +28,99 @@ export const Route = createFileRoute("/vinlista")({
   component: Vinlista,
 });
 
-function WineCell({ wine }: { wine: WineRow }) {
+function wineTitle(wine: WineRow): string {
+  return [wine.name, wine.vintage].filter(Boolean).join(" ");
+}
+
+function WineCell({ wine, onOpen }: { wine: WineRow; onOpen: (wine: WineRow) => void }) {
   const origin = wineOrigin(wine);
   const details = [wine.producer, wine.vintage].filter(Boolean).join(" · ");
   return (
     <>
-      <p className="font-medium">{wine.name}</p>
+      <button
+        type="button"
+        onClick={() => onOpen(wine)}
+        className="text-left font-medium underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-haspopup="dialog"
+        aria-label={`${wine.name}, visa mer information`}
+      >
+        {wine.name}
+      </button>
       <p className="mt-0.5 text-sm text-muted-foreground">{details}</p>
       {origin && <p className="text-sm text-muted-foreground">{origin}</p>}
       {wine.grapes && <p className="mt-1 text-sm text-muted-foreground">{wine.grapes}</p>}
-      {wine.tasting_notes && <p className="mt-1 text-sm">{wine.tasting_notes}</p>}
     </>
+  );
+}
+
+function WineDialog({ wine, onClose }: { wine: WineRow | null; onClose: () => void }) {
+  return (
+    <Dialog open={wine !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        {wine && (
+          <>
+            <DialogHeader>
+              <DialogTitle className="text-3xl text-primary">{wineTitle(wine)}</DialogTitle>
+              <DialogDescription>
+                {[wine.producer, wineOrigin(wine)].filter(Boolean).join(" · ")}
+              </DialogDescription>
+            </DialogHeader>
+            <div className={wine.image_url ? "grid gap-6 sm:grid-cols-[10rem_1fr]" : ""}>
+              {wine.image_url && (
+                <img
+                  src={wine.image_url}
+                  alt={`Flaska: ${wineTitle(wine)}`}
+                  loading="lazy"
+                  className="mx-auto max-h-72 w-auto max-w-full rounded object-contain sm:max-h-80"
+                />
+              )}
+              <div className="space-y-4 text-sm leading-relaxed">
+                {wine.grapes && (
+                  <div>
+                    <h3 className="text-xs uppercase tracking-wider text-muted-foreground">Druvor</h3>
+                    <p>{wine.grapes}</p>
+                  </div>
+                )}
+                {wine.tasting_notes && (
+                  <div>
+                    <h3 className="text-xs uppercase tracking-wider text-muted-foreground">Beskrivning</h3>
+                    <p className="whitespace-pre-line">{wine.tasting_notes}</p>
+                  </div>
+                )}
+                {wine.food_pairing && (
+                  <div>
+                    <h3 className="text-xs uppercase tracking-wider text-muted-foreground">Passar till</h3>
+                    <p className="whitespace-pre-line">{wine.food_pairing}</p>
+                  </div>
+                )}
+                {!wine.grapes && !wine.tasting_notes && !wine.food_pairing && (
+                  <p className="text-muted-foreground">Fråga gärna personalen om det här vinet.</p>
+                )}
+                <dl className="flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-4">
+                  {wine.by_the_glass && wine.glass_price_inc_vat != null && (
+                    <div>
+                      <dt className="text-xs uppercase tracking-wider text-muted-foreground">Glas{wine.glass_pour_ml != null ? ` (${formatVolume(wine.glass_pour_ml)})` : ""}</dt>
+                      <dd className="font-display text-xl">{formatPrice(wine.glass_price_inc_vat)} kr</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt className="text-xs uppercase tracking-wider text-muted-foreground">Flaska ({formatVolume(wine.bottle_size_ml)})</dt>
+                    <dd className="font-display text-xl">{formatPrice(wine.bottle_price_inc_vat)} kr</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
 function Vinlista() {
   const { data } = useSuspenseQuery(winesQuery);
   const sections = groupWines(data.wines);
+  const [selected, setSelected] = useState<WineRow | null>(null);
 
   return (
     <section className="mx-auto max-w-4xl px-6 py-20">
@@ -73,9 +151,9 @@ function Vinlista() {
             </thead>
             <tbody className="divide-y divide-border">
               {section.wines.map((wine) => (
-                <tr key={wine.id}>
+                <tr key={wine.id} className="cursor-pointer" onClick={() => setSelected(wine)}>
                   <th scope="row" className="break-words py-4 pr-3 text-left align-top font-normal">
-                    <WineCell wine={wine} />
+                    <WineCell wine={wine} onOpen={setSelected} />
                   </th>
                   <td className="py-4 text-right align-top font-display text-lg">
                     {wine.by_the_glass && wine.glass_price_inc_vat != null ? (
@@ -101,6 +179,7 @@ function Vinlista() {
           </table>
         </section>
       ))}
+      <WineDialog wine={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }
