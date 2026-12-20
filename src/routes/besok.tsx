@@ -45,7 +45,7 @@ function Besok() {
         <Button asChild size="lg" className="mt-6">
           <a href="https://topfood.app/book/2jz/trosa-ost-vin">Boka bord</a>
         </Button>
-        <p className="mt-8">Bord för 1–6 personer: ring <a className="text-primary underline" href="tel:081234567">08-123 45 67</a> eller mejla <a className="text-primary underline" href="mailto:hej@trosaostochvin.se">hej@trosaostochvin.se</a>. Vi sparar alltid plats för drop-in vid baren.</p>
+        <p className="mt-8">Bord för 1–6 personer: ring <a className="text-primary underline" href="tel:0709131104">070-913 11 04</a> eller mejla <a className="text-primary underline" href="mailto:hej@trosaostochvin.se">hej@trosaostochvin.se</a>. Vi sparar alltid plats för drop-in vid baren.</p>
       </div>
       <div className="rounded-sm bg-card p-8">
         <h2 className="text-3xl italic text-primary">Öppettider</h2>

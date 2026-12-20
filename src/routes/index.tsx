@@ -40,7 +40,7 @@ function Index() {
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-3">
           {[
             ["Ostdisken", "Från krämig chèvre till 36 månaders Comté. Välj själv eller låt oss sätta ihop en bricka."],
-            ["Vinkortet", "Över 80 flaskor och ett tiotal glas som byts varje ofta."],
+            ["Vinkortet", "En mångfald av viner och ett tiotal glas som byts varje ofta."],
             ["Provningar", "En tisdag / månad kl 19-20.30 håller vi guidade ost- och vinprovningar för upp till 12 gäster. Se \"Kommande provningar\" i menyn."],
           ].map(([t, d]) => (
             <div key={t}>
