@@ -6,7 +6,10 @@ import { TABLE_SITTING_MINUTES, VENUE, buildIcs, googleCalendarUrl, toBase64, ty
 const FROM = "Trosa Ost & Vin <info@henrikahlberg.com>";
 const OWNER = "vin@henrikahlberg.com";
 
+export type MailLocale = "sv" | "en";
+
 export type BookingMail = {
+  locale?: MailLocale;
   guestName: string;
   guestEmail: string;
   partySize: number;
@@ -23,8 +26,8 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export function formatWhen(iso: string): string {
-  return new Intl.DateTimeFormat("sv-SE", {
+export function formatWhen(iso: string, locale: MailLocale = "sv"): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "sv-SE", {
     dateStyle: "full",
     timeStyle: "short",
     timeZone: "Europe/Stockholm",
@@ -32,7 +35,19 @@ export function formatWhen(iso: string): string {
 }
 
 export function buildGuestMail(b: BookingMail) {
-  const when = formatWhen(b.startsAt);
+  const en = b.locale === "en";
+  const when = formatWhen(b.startsAt, b.locale);
+  if (en) {
+    const seats = b.partySize === 1 ? "1 seat" : `${b.partySize} seats`;
+    return {
+      from: FROM,
+      to: [b.guestEmail],
+      reply_to: OWNER,
+      subject: `Booking confirmation: ${b.tastingTitle}`,
+      text: `Hello ${b.guestName}!\n\nWe have booked ${seats} for ${b.tastingTitle}, ${when}.\n\nWelcome to Trosa Ost & Vin!\nReply to this email if you need to change or cancel your booking.`,
+      html: `<p>Hello ${escapeHtml(b.guestName)}!</p><p>We have booked <strong>${seats}</strong> for <strong>${escapeHtml(b.tastingTitle)}</strong>, ${escapeHtml(when)}.</p><p>Welcome to Trosa Ost &amp; Vin!<br>Reply to this email if you need to change or cancel your booking.</p>`,
+    };
+  }
   const places = b.partySize === 1 ? "1 plats" : `${b.partySize} platser`;
   return {
     from: FROM,
@@ -45,7 +60,7 @@ export function buildGuestMail(b: BookingMail) {
 }
 
 export function buildOwnerMail(b: BookingMail) {
-  const when = formatWhen(b.startsAt);
+  const when = formatWhen(b.startsAt); // mejl till ägaren är alltid på svenska
   return {
     from: FROM,
     to: [OWNER],
@@ -110,6 +125,7 @@ export async function sendBookingEmails(b: BookingMail): Promise<void> {
 const TABLE_OWNER = "bokning@henrikahlberg.com";
 
 export type TableBookingMail = {
+  locale?: MailLocale;
   bookingId?: string;
   guestName: string;
   guestEmail: string;
@@ -119,6 +135,18 @@ export type TableBookingMail = {
 };
 
 export function buildTableGuestMail(b: TableBookingMail): Mail {
+  if (b.locale === "en") {
+    const when = formatWhen(b.startsAt, "en");
+    const people = b.partySize === 1 ? "1 guest" : `${b.partySize} guests`;
+    return {
+      from: FROM,
+      to: [b.guestEmail],
+      reply_to: TABLE_OWNER,
+      subject: `Table booking ${when}`,
+      text: `Hello ${b.guestName}!\n\nWe have booked a table for ${people}, ${when}.\n\nWelcome to Trosa Ost & Vin at Östra Långgatan 26 in Trosa!\nReply to this email if you need to change or cancel.`,
+      html: `<p>Hello ${escapeHtml(b.guestName)}!</p><p>We have booked a table for <strong>${people}</strong>, <strong>${escapeHtml(when)}</strong>.</p><p>Welcome to Trosa Ost &amp; Vin at Östra Långgatan 26 in Trosa!<br>Reply to this email if you need to change or cancel.</p>`,
+    };
+  }
   const when = formatWhen(b.startsAt);
   const people = b.partySize === 1 ? "1 person" : `${b.partySize} personer`;
   return {

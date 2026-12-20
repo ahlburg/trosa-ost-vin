@@ -62,9 +62,12 @@ function compareWines(a: WineRow, b: WineRow): number {
   );
 }
 
-export function groupWines(rows: WineRow[]): WineSection[] {
+export function groupWines(
+  rows: WineRow[],
+  labels?: { sections: Record<string, string>; other: string },
+): WineSection[] {
   const sections = new Map<string, WineSection>(
-    WINE_SECTIONS.map((s) => [s.category, { title: s.title, wines: [] }]),
+    WINE_SECTIONS.map((s) => [s.category, { title: labels?.sections[s.category] ?? s.title, wines: [] }]),
   );
   const other: WineRow[] = [];
   for (const row of rows) {
@@ -73,19 +76,27 @@ export function groupWines(rows: WineRow[]): WineSection[] {
     else other.push(row);
   }
   const result = [...sections.values()];
-  if (other.length > 0) result.push({ title: "Övrigt", wines: other });
+  if (other.length > 0) result.push({ title: labels?.other ?? "Övrigt", wines: other });
   return result.filter((s) => s.wines.length > 0).map((s) => ({ ...s, wines: [...s.wines].sort(compareWines) }));
 }
 
-export function formatPrice(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(".", ",");
+export function formatPrice(value: number, locale: "sv" | "en" = "sv"): string {
+  if (Number.isInteger(value)) return String(value);
+  const text = value.toFixed(2);
+  return locale === "sv" ? text.replace(".", ",") : text;
 }
 
-export function formatVolume(ml: number): string {
+export function formatVolume(ml: number, locale: "sv" | "en" = "sv"): string {
   const cl = ml / 10;
-  return `${Number.isInteger(cl) ? cl : String(cl).replace(".", ",")} cl`;
+  const text = Number.isInteger(cl) ? String(cl) : locale === "sv" ? String(cl).replace(".", ",") : String(cl);
+  return `${text} cl`;
 }
 
-export function wineOrigin(wine: Pick<WineRow, "region" | "country">): string {
-  return [wine.region, wine.country].filter(Boolean).join(", ");
+export function wineOrigin(
+  wine: Pick<WineRow, "region" | "country">,
+  names?: { countries: Record<string, string>; regions: Record<string, string> },
+): string {
+  const region = wine.region ? (names?.regions[wine.region] ?? wine.region) : wine.region;
+  const country = names?.countries[wine.country] ?? wine.country;
+  return [region, country].filter(Boolean).join(", ");
 }

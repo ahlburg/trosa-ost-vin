@@ -7,6 +7,7 @@ export const bookingInputSchema = z.object({
   tastingId: z.string().uuid("Provningen kunde inte hittas."),
   guestName: z.string().trim().min(2, "Ange ditt namn.").max(100, "Namnet får vara högst 100 tecken."),
   guestEmail: z.string().trim().email("Ange en giltig e-postadress.").max(255, "E-postadressen är för lång."),
+  locale: z.enum(["sv", "en"]).default("sv"),
   partySize: z.coerce.number().int("Ange ett helt antal platser.").min(1, "Boka minst en plats.").max(MAX_BOOKING_PARTY_SIZE, "Högst 12 platser per bokning."),
 });
 

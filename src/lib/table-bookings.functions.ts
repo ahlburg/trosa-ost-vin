@@ -11,7 +11,7 @@ export const bookTable = createServerFn({ method: "POST" })
   .inputValidator(tableBookingInputSchema)
   .handler(async ({ data }) => {
     if (!isSlotBookable(data.date, data.time)) {
-      return { ok: false as const, error: "Den tiden går inte att boka. Välj en annan tid inom våra öppettider." };
+      return { ok: false as const, code: "SLOT_UNAVAILABLE", error: "Den tiden går inte att boka. Välj en annan tid inom våra öppettider." };
     }
     const startsAt = stockholmToUtc(data.date, data.time).toISOString();
 
@@ -26,15 +26,15 @@ export const bookTable = createServerFn({ method: "POST" })
 
     if (error) {
       if (/OUTSIDE_HOURS|TIME_UNAVAILABLE|INVALID_TIME/.test(error.message)) {
-        return { ok: false as const, error: "Den tiden går inte att boka. Välj en annan tid inom våra öppettider." };
+        return { ok: false as const, code: "SLOT_UNAVAILABLE", error: "Den tiden går inte att boka. Välj en annan tid inom våra öppettider." };
       }
       if (error.message.includes("SLOT_FULL")) {
-        return { ok: false as const, error: "Den tiden är tyvärr fullbokad för så många gäster. Välj en annan tid eller färre personer." };
+        return { ok: false as const, code: "SLOT_FULL", error: "Den tiden är tyvärr fullbokad för så många gäster. Välj en annan tid eller färre personer." };
       }
       if (error.message.includes("TOO_MANY_BOOKINGS")) {
-        return { ok: false as const, error: "Du har redan flera kommande bokningar. Ring oss om du behöver boka fler." };
+        return { ok: false as const, code: "TOO_MANY_BOOKINGS", error: "Du har redan flera kommande bokningar. Ring oss om du behöver boka fler." };
       }
-      return { ok: false as const, error: "Bokningen kunde inte genomföras. Kontrollera uppgifterna och försök igen." };
+      return { ok: false as const, code: "GENERIC", error: "Bokningen kunde inte genomföras. Kontrollera uppgifterna och försök igen." };
     }
 
     // Mejl är en bonus: fel här får aldrig förstöra en lyckad bokning.
@@ -46,6 +46,7 @@ export const bookTable = createServerFn({ method: "POST" })
         partySize: data.partySize,
         startsAt,
         comment: data.comment,
+        locale: data.locale,
       });
     } catch (err) {
       console.error("[mejl] Oväntat fel:", err instanceof Error ? err.message : err);

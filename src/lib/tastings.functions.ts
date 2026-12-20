@@ -27,12 +27,12 @@ export const bookTasting = createServerFn({ method: "POST" })
 
     if (error) {
       if (error.message.includes("NOT_ENOUGH_SEATS")) {
-        return { ok: false as const, error: "Det finns inte tillräckligt många lediga platser kvar." };
+        return { ok: false as const, code: "NOT_ENOUGH_SEATS", error: "Det finns inte tillräckligt många lediga platser kvar." };
       }
       if (error.message.includes("TASTING_UNAVAILABLE")) {
-        return { ok: false as const, error: "Provningen är inte längre bokningsbar." };
+        return { ok: false as const, code: "TASTING_UNAVAILABLE", error: "Provningen är inte längre bokningsbar." };
       }
-      return { ok: false as const, error: "Bokningen kunde inte genomföras. Kontrollera uppgifterna och försök igen." };
+      return { ok: false as const, code: "GENERIC", error: "Bokningen kunde inte genomföras. Kontrollera uppgifterna och försök igen." };
     }
 
     // Mejl är en bonus: fel här får aldrig förstöra en lyckad bokning.
@@ -46,6 +46,7 @@ export const bookTasting = createServerFn({ method: "POST" })
           partySize: data.partySize,
           tastingTitle: tasting.title,
           startsAt: tasting.starts_at,
+          locale: data.locale,
         });
       }
     } catch (err) {

@@ -94,17 +94,18 @@ export function formatTableTime(iso: string): string {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: RESTAURANT_TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }
 
-export function formatTableWhen(iso: string): string {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: RESTAURANT_TZ, dateStyle: "full", timeStyle: "short" }).format(new Date(iso));
+export function formatTableWhen(iso: string, locale: "sv-SE" | "en-GB" = "sv-SE"): string {
+  return new Intl.DateTimeFormat(locale, { timeZone: RESTAURANT_TZ, dateStyle: "full", timeStyle: "short" }).format(new Date(iso));
 }
 
-export function formatDateLong(date: string): string {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "UTC", dateStyle: "full" }).format(new Date(`${date}T12:00:00Z`));
+export function formatDateLong(date: string, locale: "sv-SE" | "en-GB" = "sv-SE"): string {
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", dateStyle: "full" }).format(new Date(`${date}T12:00:00Z`));
 }
 
 export const tableBookingInputSchema = z.object({
   guestName: z.string().trim().min(2, "Ange ditt namn.").max(100, "Namnet får vara högst 100 tecken."),
   guestEmail: z.string().trim().email("Ange en giltig e-postadress.").max(255, "E-postadressen är för lång."),
+  locale: z.enum(["sv", "en"]).default("sv"),
   partySize: z.coerce.number().int("Ange ett helt antal personer.").min(1, "Boka för minst en person.").max(MAX_TABLE_PARTY, "Vi tar bokningar för högst 6 personer. Ring oss för större sällskap."),
   date: z.string().regex(DATE_RE, "Välj ett datum."),
   time: z.string().regex(TIME_RE, "Välj en tid."),

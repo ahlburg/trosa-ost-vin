@@ -6,22 +6,18 @@ import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { LocLink, useT, type PageKey } from "@/lib/i18n";
 import { SOCIAL_LINKS } from "@/lib/site";
 
 const SOCIAL_ICONS = { Instagram: FaInstagram, Facebook: FaFacebookF, TikTok: FaTiktok } as const;
 
-const nav = [
-  { to: "/", label: "Hem" },
-  { to: "/meny", label: "Meny" },
-  { to: "/vinlista", label: "Vinlista" },
-  { to: "/presentkort", label: "Presentkort" },
-  { to: "/om-oss", label: "Om oss" },
-  { to: "/besok", label: "Besök" },
-] as const;
+const NAV_PAGES = ["home", "menu", "wines", "gift", "about", "visit"] as const satisfies readonly PageKey[];
 
 export function SiteShell({ children, user }: { children: ReactNode; user: User | null }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const t = useT();
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -34,27 +30,28 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
     <div className="flex min-h-screen flex-col font-sans">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
-          <Link to="/" className="font-display text-2xl text-primary">
+          <LocLink page="home" className="font-display text-2xl text-primary">
             Trosa Ost <em>&amp;</em> Vin
-          </Link>
+          </LocLink>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <nav aria-label="Huvudmeny" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium uppercase tracking-widest">
-              {nav.map((item, index) => (
-                <Fragment key={item.to}>
+            <nav aria-label={t.nav.label} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium uppercase tracking-widest">
+              {NAV_PAGES.map((page, index) => (
+                <Fragment key={page}>
                   {index > 0 && <span aria-hidden="true" className="hidden h-4 w-px bg-border lg:block" />}
-                  <Link
-                    to={item.to}
+                  <LocLink
+                    page={page}
                     className="border-b-2 border-transparent pb-1 text-foreground hover:text-primary data-[status=active]:border-primary data-[status=active]:text-primary"
                     activeOptions={{ exact: true }}
                   >
-                    {item.label}
-                  </Link>
+                    {t.nav[page]}
+                  </LocLink>
                 </Fragment>
               ))}
             </nav>
             <Button asChild size="sm" className="uppercase tracking-widest">
-              <Link to="/provningar">Provningar</Link>
+              <LocLink page="tastings">{t.nav.tastings}</LocLink>
             </Button>
+            <LanguageSwitcher />
             {user ? (
               <div className="flex items-center gap-2">
                 <Button asChild variant="outline" size="sm">
@@ -77,7 +74,7 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
         <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 text-sm sm:grid-cols-3">
           <div>
             <p className="font-display text-xl">Trosa Ost &amp; Vin</p>
-            <ul className="mt-4 flex gap-3" aria-label="Sociala medier">
+            <ul className="mt-4 flex gap-3" aria-label={t.shell.social}>
               {SOCIAL_LINKS.map(({ name, href }) => {
                 const Icon = SOCIAL_ICONS[name];
                 return (
@@ -86,7 +83,7 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${name} (öppnas i ny flik)`}
+                      aria-label={t.shell.newTab(name)}
                       className="flex size-9 items-center justify-center rounded-full border border-ink-foreground/40 text-ink-foreground/80 transition-colors hover:border-ink-foreground hover:bg-ink-foreground/15 hover:text-ink-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-foreground"
                     >
                       <Icon aria-hidden="true" className="size-4" />
@@ -97,13 +94,13 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
             </ul>
           </div>
           <p>Östra Långgatan 26<br />619 30 Trosa<br />070-913 11 04</p>
-          <p>Ons 11–18<br />Tor–lör 11–21<br />Sön–tis stängt</p>
+          <p>{t.shell.hours[0]}<br />{t.shell.hours[1]}<br />{t.shell.hours[2]}</p>
         </div>
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 pb-6 text-xs text-ink-foreground/60">
           <p>© {new Date().getFullYear()} Trosa Ost &amp; Vin</p>
           {!user && (
             <Link to="/auth" className="hover:text-ink-foreground">
-              Personal
+              {t.shell.staff}
             </Link>
           )}
         </div>

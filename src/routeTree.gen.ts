@@ -19,6 +19,14 @@ import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as PresentkortRouteImport } from './routes/presentkort'
 import { Route as ProvningarRouteImport } from './routes/provningar'
 import { Route as VinlistaRouteImport } from './routes/vinlista'
+import { Route as EnIndexRouteImport } from './routes/en.index'
+import { Route as EnAboutRouteImport } from './routes/en.about'
+import { Route as EnBookATableRouteImport } from './routes/en.book-a-table'
+import { Route as EnGiftCardsRouteImport } from './routes/en.gift-cards'
+import { Route as EnMenuRouteImport } from './routes/en.menu'
+import { Route as EnTastingsRouteImport } from './routes/en.tastings'
+import { Route as EnVisitRouteImport } from './routes/en.visit'
+import { Route as EnWineListRouteImport } from './routes/en.wine-list'
 import { Route as AuthenticatedAdminBordRouteImport } from './routes/_authenticated.admin.bord'
 import { Route as AuthenticatedAdminProvningarRouteImport } from './routes/_authenticated.admin.provningar'
 import { Route as AuthenticatedAdminVinRouteImport } from './routes/_authenticated.admin.vin'
@@ -72,6 +80,46 @@ const VinlistaRoute = VinlistaRouteImport.update({
   path: '/vinlista',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnIndexRoute = EnIndexRouteImport.update({
+  id: '/en/',
+  path: '/en/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnAboutRoute = EnAboutRouteImport.update({
+  id: '/en/about',
+  path: '/en/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnBookATableRoute = EnBookATableRouteImport.update({
+  id: '/en/book-a-table',
+  path: '/en/book-a-table',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnGiftCardsRoute = EnGiftCardsRouteImport.update({
+  id: '/en/gift-cards',
+  path: '/en/gift-cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnMenuRoute = EnMenuRouteImport.update({
+  id: '/en/menu',
+  path: '/en/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnTastingsRoute = EnTastingsRouteImport.update({
+  id: '/en/tastings',
+  path: '/en/tastings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnVisitRoute = EnVisitRouteImport.update({
+  id: '/en/visit',
+  path: '/en/visit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnWineListRoute = EnWineListRouteImport.update({
+  id: '/en/wine-list',
+  path: '/en/wine-list',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminBordRoute = AuthenticatedAdminBordRouteImport.update({
   id: '/admin/bord',
   path: '/admin/bord',
@@ -99,6 +147,14 @@ export interface FileRoutesByFullPath {
   '/presentkort': typeof PresentkortRoute
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
+  '/en/about': typeof EnAboutRoute
+  '/en/book-a-table': typeof EnBookATableRoute
+  '/en/gift-cards': typeof EnGiftCardsRoute
+  '/en/menu': typeof EnMenuRoute
+  '/en/tastings': typeof EnTastingsRoute
+  '/en/visit': typeof EnVisitRoute
+  '/en/wine-list': typeof EnWineListRoute
+  '/en/': typeof EnIndexRoute
   '/admin/bord': typeof AuthenticatedAdminBordRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
@@ -113,6 +169,14 @@ export interface FileRoutesByTo {
   '/presentkort': typeof PresentkortRoute
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
+  '/en/about': typeof EnAboutRoute
+  '/en/book-a-table': typeof EnBookATableRoute
+  '/en/gift-cards': typeof EnGiftCardsRoute
+  '/en/menu': typeof EnMenuRoute
+  '/en/tastings': typeof EnTastingsRoute
+  '/en/visit': typeof EnVisitRoute
+  '/en/wine-list': typeof EnWineListRoute
+  '/en': typeof EnIndexRoute
   '/admin/bord': typeof AuthenticatedAdminBordRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
@@ -129,6 +193,14 @@ export interface FileRoutesById {
   '/presentkort': typeof PresentkortRoute
   '/provningar': typeof ProvningarRoute
   '/vinlista': typeof VinlistaRoute
+  '/en/about': typeof EnAboutRoute
+  '/en/book-a-table': typeof EnBookATableRoute
+  '/en/gift-cards': typeof EnGiftCardsRoute
+  '/en/menu': typeof EnMenuRoute
+  '/en/tastings': typeof EnTastingsRoute
+  '/en/visit': typeof EnVisitRoute
+  '/en/wine-list': typeof EnWineListRoute
+  '/en/': typeof EnIndexRoute
   '/_authenticated/admin/bord': typeof AuthenticatedAdminBordRoute
   '/_authenticated/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/_authenticated/admin/vin': typeof AuthenticatedAdminVinRoute
@@ -145,6 +217,14 @@ export interface FileRouteTypes {
     | '/presentkort'
     | '/provningar'
     | '/vinlista'
+    | '/en/about'
+    | '/en/book-a-table'
+    | '/en/gift-cards'
+    | '/en/menu'
+    | '/en/tastings'
+    | '/en/visit'
+    | '/en/wine-list'
+    | '/en/'
     | '/admin/bord'
     | '/admin/provningar'
     | '/admin/vin'
@@ -159,6 +239,14 @@ export interface FileRouteTypes {
     | '/presentkort'
     | '/provningar'
     | '/vinlista'
+    | '/en/about'
+    | '/en/book-a-table'
+    | '/en/gift-cards'
+    | '/en/menu'
+    | '/en/tastings'
+    | '/en/visit'
+    | '/en/wine-list'
+    | '/en'
     | '/admin/bord'
     | '/admin/provningar'
     | '/admin/vin'
@@ -174,6 +262,14 @@ export interface FileRouteTypes {
     | '/presentkort'
     | '/provningar'
     | '/vinlista'
+    | '/en/about'
+    | '/en/book-a-table'
+    | '/en/gift-cards'
+    | '/en/menu'
+    | '/en/tastings'
+    | '/en/visit'
+    | '/en/wine-list'
+    | '/en/'
     | '/_authenticated/admin/bord'
     | '/_authenticated/admin/provningar'
     | '/_authenticated/admin/vin'
@@ -190,6 +286,14 @@ export interface RootRouteChildren {
   PresentkortRoute: typeof PresentkortRoute
   ProvningarRoute: typeof ProvningarRoute
   VinlistaRoute: typeof VinlistaRoute
+  EnAboutRoute: typeof EnAboutRoute
+  EnBookATableRoute: typeof EnBookATableRoute
+  EnGiftCardsRoute: typeof EnGiftCardsRoute
+  EnMenuRoute: typeof EnMenuRoute
+  EnTastingsRoute: typeof EnTastingsRoute
+  EnVisitRoute: typeof EnVisitRoute
+  EnWineListRoute: typeof EnWineListRoute
+  EnIndexRoute: typeof EnIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -264,6 +368,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VinlistaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/': {
+      id: '/en/'
+      path: '/en'
+      fullPath: '/en/'
+      preLoaderRoute: typeof EnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/about': {
+      id: '/en/about'
+      path: '/en/about'
+      fullPath: '/en/about'
+      preLoaderRoute: typeof EnAboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/book-a-table': {
+      id: '/en/book-a-table'
+      path: '/en/book-a-table'
+      fullPath: '/en/book-a-table'
+      preLoaderRoute: typeof EnBookATableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/gift-cards': {
+      id: '/en/gift-cards'
+      path: '/en/gift-cards'
+      fullPath: '/en/gift-cards'
+      preLoaderRoute: typeof EnGiftCardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/menu': {
+      id: '/en/menu'
+      path: '/en/menu'
+      fullPath: '/en/menu'
+      preLoaderRoute: typeof EnMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/tastings': {
+      id: '/en/tastings'
+      path: '/en/tastings'
+      fullPath: '/en/tastings'
+      preLoaderRoute: typeof EnTastingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/visit': {
+      id: '/en/visit'
+      path: '/en/visit'
+      fullPath: '/en/visit'
+      preLoaderRoute: typeof EnVisitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/wine-list': {
+      id: '/en/wine-list'
+      path: '/en/wine-list'
+      fullPath: '/en/wine-list'
+      preLoaderRoute: typeof EnWineListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/bord': {
       id: '/_authenticated/admin/bord'
       path: '/admin/bord'
@@ -314,6 +474,14 @@ const rootRouteChildren: RootRouteChildren = {
   PresentkortRoute: PresentkortRoute,
   ProvningarRoute: ProvningarRoute,
   VinlistaRoute: VinlistaRoute,
+  EnAboutRoute: EnAboutRoute,
+  EnBookATableRoute: EnBookATableRoute,
+  EnGiftCardsRoute: EnGiftCardsRoute,
+  EnMenuRoute: EnMenuRoute,
+  EnTastingsRoute: EnTastingsRoute,
+  EnVisitRoute: EnVisitRoute,
+  EnWineListRoute: EnWineListRoute,
+  EnIndexRoute: EnIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
