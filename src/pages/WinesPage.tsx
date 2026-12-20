@@ -4,7 +4,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocale, useT } from "@/lib/i18n";
 import { listWines } from "@/lib/wines.functions";
-import { formatPrice, formatVolume, groupWines, wineOrigin, type WineRow } from "@/lib/wines";
+import { formatPrice, formatVolume, groupWines, sortWines, wineOrigin, type WineRow, type WineSort } from "@/lib/wines";
 
 export const winesQuery = queryOptions({
   queryKey: ["wines"],
@@ -110,8 +110,14 @@ export function WinesPage() {
   const t = useT();
   const locale = useLocale();
   const { data } = useSuspenseQuery(winesQuery);
-  const sections = groupWines(data.wines, t.wines);
   const [selected, setSelected] = useState<WineRow | null>(null);
+  const [sort, setSort] = useState<WineSort>("default");
+  const [glassOnly, setGlassOnly] = useState(false);
+  const shown = glassOnly ? data.wines.filter((w) => w.by_the_glass && w.glass_price_inc_vat != null) : data.wines;
+  const sections = groupWines(shown, t.wines).map((s) => ({
+    ...s,
+    wines: sortWines(s.wines, sort, { glassOnly, countryName: (c) => t.wines.countries[c] ?? c }),
+  }));
 
   return (
     <section className="mx-auto max-w-4xl px-6 py-20">
@@ -121,8 +127,28 @@ export function WinesPage() {
       {data.failed && (
         <p role="alert" className="mt-12 text-muted-foreground">{t.wines.failed}</p>
       )}
+      {!data.failed && data.wines.length > 0 && (
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-border py-4 text-sm">
+          <label className="flex items-center gap-2">
+            <span className="font-medium">{t.wines.sortLabel}</span>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as WineSort)}
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {Object.entries(t.wines.sortOptions).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={glassOnly} onChange={(e) => setGlassOnly(e.target.checked)} className="size-4 accent-[var(--primary)]" />
+            <span>{t.wines.glassOnly}</span>
+          </label>
+        </div>
+      )}
       {!data.failed && sections.length === 0 && (
-        <p className="mt-12 text-muted-foreground">{t.wines.empty}</p>
+        <p className="mt-12 text-muted-foreground">{data.wines.length === 0 ? t.wines.empty : t.wines.noMatch}</p>
       )}
 
       {sections.map((section) => (

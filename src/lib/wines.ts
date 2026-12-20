@@ -84,6 +84,20 @@ export function groupWines(
   return result.filter((s) => s.wines.length > 0).map((s) => ({ ...s, wines: [...s.wines].sort(compareWines) }));
 }
 
+export type WineSort = "default" | "priceAsc" | "priceDesc" | "country";
+
+/** Sorterar viner inom en kategori. Vid "bara glas" gäller pris per glas, annars flaskpris. */
+export function sortWines(wines: WineRow[], sort: WineSort, opts: { glassOnly?: boolean; countryName?: (c: string) => string } = {}): WineRow[] {
+  if (sort === "default") return wines;
+  const price = (w: WineRow) => (opts.glassOnly ? (w.glass_price_inc_vat ?? Infinity) : w.bottle_price_inc_vat);
+  const country = (w: WineRow) => (opts.countryName ? opts.countryName(w.country) : w.country);
+  const out = [...wines];
+  if (sort === "priceAsc") out.sort((a, b) => price(a) - price(b) || compareWines(a, b));
+  else if (sort === "priceDesc") out.sort((a, b) => price(b) - price(a) || compareWines(a, b));
+  else out.sort((a, b) => collator.compare(country(a), country(b)) || compareWines(a, b));
+  return out;
+}
+
 export function formatPrice(value: number, locale: "sv" | "en" = "sv"): string {
   if (Number.isInteger(value)) return String(value);
   const text = value.toFixed(2);

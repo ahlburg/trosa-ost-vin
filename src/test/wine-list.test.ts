@@ -76,3 +76,15 @@ describe("Vinlista", () => {
     expect(wineOrigin({ region: null, country: "Italien" })).toBe("Italien");
   });
 });
+
+describe("sortWines", () => {
+  const a = wine({ name: "A", bottle_price_inc_vat: 700, country: "Italien", by_the_glass: true, glass_price_inc_vat: 120 });
+  const b = wine({ name: "B", bottle_price_inc_vat: 500, country: "Frankrike", by_the_glass: true, glass_price_inc_vat: 150 });
+  it("sorterar på pris och land", async () => {
+    const { sortWines } = await import("@/lib/wines");
+    expect(sortWines([a, b], "priceAsc").map((w) => w.name)).toEqual(["B", "A"]);
+    expect(sortWines([a, b], "priceDesc").map((w) => w.name)).toEqual(["A", "B"]);
+    expect(sortWines([a, b], "country").map((w) => w.name)).toEqual(["B", "A"]);
+    expect(sortWines([a, b], "priceAsc", { glassOnly: true }).map((w) => w.name)).toEqual(["A", "B"]);
+  });
+});
