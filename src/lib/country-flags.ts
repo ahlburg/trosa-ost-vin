@@ -45,7 +45,7 @@ const COUNTRY_CODES: Record<string, string> = {
 };
 
 // Länderna som alltid visas som filter i vinlistan (databasens landsnamn).
-export const FEATURED_COUNTRIES = ["Italien", "Frankrike", "Sydafrika", "USA", "Nya Zeeland", "Tyskland", "Österrike"];
+export const FEATURED_COUNTRIES = ["Italien", "Frankrike", "Sydafrika", "USA", "Nya Zeeland", "Tyskland", "Österrike", "Spanien"];
 
 /** Flaggan för ett land, eller null om vi saknar den. */
 export function flagFor(country: string): Flag | null {
