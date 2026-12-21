@@ -15,15 +15,15 @@ export function GiftPage() {
   return (
     <>
       <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-6 py-10 md:py-12">
           <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">{t.gift.eyebrow}</p>
-          <h1 className="max-w-3xl text-5xl text-primary md:text-7xl">{t.gift.h1}</h1>
-          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{t.gift.lead}</p>
-          <GenreImage subject="cheese" className="mt-8 max-h-80" />
+          <h1 className="max-w-3xl text-4xl text-primary md:text-5xl">{t.gift.h1}</h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t.gift.lead}</p>
+          <GenreImage subject="cheese" className="mt-6 max-h-64" />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+      <section className="mx-auto max-w-6xl px-6 py-10 md:py-12">
         <fieldset className="mb-12 border-b border-border pb-10">
           <legend className="font-display text-3xl text-primary">{t.gift.chooseAmount}</legend>
           <div className="mt-6 flex flex-wrap gap-3">

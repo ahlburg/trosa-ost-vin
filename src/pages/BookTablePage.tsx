@@ -116,7 +116,7 @@ export function BookTablePage() {
 
   if (confirmed) {
     return (
-      <section className="mx-auto max-w-3xl px-6 py-20">
+      <section className="mx-auto max-w-3xl px-6 py-12 md:py-14">
         <div role="status" className="border border-primary bg-card p-8 md:p-10">
           <h1 className="text-4xl text-primary md:text-5xl">{t.table.thanks}</h1>
           <p className="mt-5 text-lg">
@@ -138,15 +138,15 @@ export function BookTablePage() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-16 md:py-20">
+    <section className="mx-auto max-w-5xl px-6 py-10 md:py-12">
       <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">{t.table.address}</p>
-      <h1 className="text-5xl text-primary md:text-7xl">{t.table.h1}</h1>
-      <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+      <h1 className="text-4xl text-primary md:text-5xl">{t.table.h1}</h1>
+      <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
         {t.table.leadBefore}
         <a className="text-primary underline" href="tel:0709131104">070-913 11 04</a>{t.table.leadAfter}
       </p>
 
-      <form className="mt-12 grid gap-10 lg:grid-cols-[auto_1fr]" onSubmit={handleSubmit}>
+      <form className="mt-8 grid gap-8 lg:grid-cols-[auto_1fr]" onSubmit={handleSubmit}>
         <div>
           <h2 className="mb-3 flex items-center gap-2 text-xl text-primary"><CalendarDays aria-hidden="true" /> {t.table.stepDate}</h2>
           <div className="w-fit border border-border bg-card">

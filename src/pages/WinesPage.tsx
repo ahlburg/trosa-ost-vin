@@ -137,12 +137,12 @@ export function WinesPage() {
     : groupWines(shown, t.wines).map((s) => ({ ...s, wines: sortWines(s.wines, sort, sortOpts) }));
 
   return (
-    <section className="mx-auto max-w-4xl px-6 py-20">
-      <h1 className="text-5xl text-primary md:text-7xl">{t.wines.h1}</h1>
+    <section className="mx-auto max-w-4xl px-6 py-12 md:py-14">
+      <h1 className="text-4xl text-primary md:text-5xl">{t.wines.h1}</h1>
       <p className="mt-4 text-muted-foreground">{t.wines.intro}</p>
 
       {data.failed && (
-        <p role="alert" className="mt-12 text-muted-foreground">{t.wines.failed}</p>
+        <p role="alert" className="mt-8 text-muted-foreground">{t.wines.failed}</p>
       )}
       {!data.failed && data.wines.length > 0 && (
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-border py-4 text-sm">
@@ -187,11 +187,11 @@ export function WinesPage() {
         </div>
       )}
       {!data.failed && sections.length === 0 && (
-        <p className="mt-12 text-muted-foreground">{data.wines.length === 0 ? t.wines.empty : t.wines.noMatch}</p>
+        <p className="mt-8 text-muted-foreground">{data.wines.length === 0 ? t.wines.empty : t.wines.noMatch}</p>
       )}
 
       {sections.map((section) => (
-        <section key={section.title} className="mt-12">
+        <section key={section.title} className="mt-10">
           <h2 className="border-b border-border pb-3 text-3xl italic text-primary">{section.title}</h2>
           <table className="mt-4 w-full table-fixed text-left text-sm sm:text-base">
             <caption className="sr-only">{section.title} – {t.wines.captionSuffix}</caption>

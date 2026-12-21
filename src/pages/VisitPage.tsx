@@ -11,7 +11,7 @@ export function VisitPage() {
     output: "embed",
   })}`;
   return (
-    <section className="mx-auto grid max-w-5xl gap-x-16 gap-y-8 px-6 py-20 md:grid-cols-2">
+    <section className="mx-auto grid max-w-5xl gap-x-16 gap-y-8 px-6 py-12 md:grid-cols-2 md:py-14">
       <h1 className="text-5xl text-primary md:col-span-2 md:text-7xl">{t.visit.h1}</h1>
       <GenreImage subject="bistro" className="md:col-span-2" />
       <div>
