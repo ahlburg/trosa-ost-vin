@@ -123,11 +123,12 @@ export function WinesPage() {
   const [country, setCountry] = useState<string | null>(null);
   const countryName = (c: string) => t.wines.countries[c] ?? c;
   const sortOpts = { glassOnly, countryName };
-  // Alltid med: våra huvudländer. Länder som dessutom finns i vinlistan läggs till efteråt.
-  const extra = [...new Set(data.wines.map((w) => w.country))]
+  // Bara länder som har viner i vinlistan. Huvudländerna kommer först, övriga sorteras efter namn.
+  const present = new Set(data.wines.map((w) => w.country));
+  const extra = [...present]
     .filter((c) => flagFor(c) && !FEATURED_COUNTRIES.includes(c))
     .sort((a, b) => countryName(a).localeCompare(countryName(b), locale));
-  const countries = [...FEATURED_COUNTRIES, ...extra];
+  const countries = [...FEATURED_COUNTRIES.filter((c) => present.has(c)), ...extra];
   const activeCountry = country && countries.includes(country) ? country : null;
   // Valt land: kategorierna döljs och alla viner från landet visas i en lista.
   const sections = activeCountry
