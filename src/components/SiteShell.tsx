@@ -29,9 +29,9 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
   return (
     <div className="flex min-h-screen flex-col font-sans">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
-          <LocLink page="home" className="font-display text-2xl text-primary">
-            Trosa Ost <em>&amp;</em> Vin
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3">
+          <LocLink page="home" className="shrink-0" aria-label="Trosa Ost & Vin">
+            <img src="/images/logo.png" alt="Trosa Ost & Vin" width={272} height={260} className="h-20 w-auto md:h-24" />
           </LocLink>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <nav aria-label={t.nav.label} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium uppercase tracking-widest">
