@@ -5,7 +5,7 @@ const base = {
   producer: "Château Bouscassé", name: "Madiran", vintage: "1999", category: "Rött", country: "Frankrike",
   region: "", grapes: "", tasting_notes: "", food_pairing: "", tasting_notes_en: "", food_pairing_en: "", bottle_size_ml: "750", bottle_price_inc_vat: "925,50",
   by_the_glass: false, glass_price_inc_vat: "", glass_pour_ml: "", stock_bottles: "3",
-  purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false,
+  purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false, sold_out: false, hidden: false,
 };
 
 describe("wineInputSchema", () => {
@@ -68,5 +68,16 @@ describe("flervalsåtgärder", () => {
     const csv = winesToCsv([{ producer: 'A "B"', name: "Rosso; röd", vintage: "2020", category: "Rött", country: "Italien", region: null, grapes: null, bottle_size_ml: 750, purchase_price_ex_vat: 155.5, bottle_price_inc_vat: 620, by_the_glass: true, glass_price_inc_vat: 120, stock_bottles: 3 } as never]);
     const lines = csv.replace("\uFEFF", "").split("\r\n");
     expect(lines[1]).toBe('"A ""B""";"Rosso; röd";2020;Rött;Italien;;;750;155,5;620;Ja;120;3');
+  });
+});
+
+describe("slutsåld och dolda viner", () => {
+  it("godtar nya åtgärder och gör tom text till null", async () => {
+    const { bulkInputSchema } = await import("@/lib/wine-admin");
+    const id = "33333333-3333-4333-a333-333333333333";
+    const r = bulkInputSchema.parse({ ids: [id], action: { type: "setSupplier", value: "  " } });
+    expect(r.action).toEqual({ type: "setSupplier", value: null });
+    expect(bulkInputSchema.safeParse({ ids: [id], action: { type: "setSoldOut", value: true } }).success).toBe(true);
+    expect(bulkInputSchema.safeParse({ ids: [id], action: { type: "setHidden", value: true } }).success).toBe(true);
   });
 });

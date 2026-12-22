@@ -5,6 +5,7 @@ import { WINE_COLUMNS, formatPrice, formatVolume, groupWines, wineOrigin, type W
 function wine(overrides: Partial<WineRow>): WineRow {
   return {
     id: crypto.randomUUID(),
+    sold_out: false,
     producer: "Producent",
     name: "Vin",
     vintage: null,

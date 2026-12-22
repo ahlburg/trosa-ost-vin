@@ -53,6 +53,8 @@ export const wineInputSchema = z
     supplier: optionalText(200, "Leverantören är för lång."),
     storage_location: optionalText(200, "Lagerplatsen är för lång."),
     synced_with_yabie: z.boolean(),
+    sold_out: z.boolean(),
+    hidden: z.boolean(),
   })
   .refine((w) => !w.by_the_glass || w.glass_price_inc_vat !== null, {
     message: "Ange glaspris när vinet serveras per glas.",
@@ -90,6 +92,8 @@ export type AdminWine = {
   supplier: string | null;
   storage_location: string | null;
   synced_with_yabie: boolean;
+  sold_out: boolean;
+  hidden: boolean;
   bottle_margin_pct: number | null;
   utpris_flaska_inkl_moms: number | null;
   yabie_article_name: string | null;
@@ -121,13 +125,18 @@ export const bulkActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setCategory"), category: z.enum(WINE_CATEGORIES) }),
   z.object({ type: z.literal("glassOn") }),
   z.object({ type: z.literal("glassOff") }),
+  z.object({ type: z.literal("setSoldOut"), value: z.boolean() }),
+  z.object({ type: z.literal("setHidden"), value: z.boolean() }),
+  z.object({ type: z.literal("setYabie"), value: z.boolean() }),
+  z.object({ type: z.literal("setSupplier"), value: z.string().trim().max(200).transform((v) => (v === "" ? null : v)) }),
+  z.object({ type: z.literal("setStorage"), value: z.string().trim().max(200).transform((v) => (v === "" ? null : v)) }),
   z.object({
     type: z.literal("adjustPrice"),
     percent: z.number().min(-50).max(100),
     includeGlass: z.boolean(),
   }),
 ]);
-export type BulkAction = z.infer<typeof bulkActionSchema>;
+export type BulkAction = z.input<typeof bulkActionSchema>;
 
 export const bulkInputSchema = z.object({
   ids: z.array(z.string().uuid()).min(1).max(500),

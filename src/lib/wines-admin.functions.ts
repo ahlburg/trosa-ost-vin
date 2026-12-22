@@ -64,10 +64,19 @@ export const bulkUpdateWines = createServerFn({ method: "POST" })
       if (error) throw fail("Raderingen");
       return { changed: rows?.length ?? 0, skipped: 0 };
     }
-    if (action.type === "setStock" || action.type === "setCategory" || action.type === "glassOff") {
+    if (
+      action.type === "setStock" || action.type === "setCategory" || action.type === "glassOff" ||
+      action.type === "setSoldOut" || action.type === "setHidden" || action.type === "setYabie" ||
+      action.type === "setSupplier" || action.type === "setStorage"
+    ) {
       const patch =
         action.type === "setStock" ? { stock_bottles: action.stock }
         : action.type === "setCategory" ? { category: action.category }
+        : action.type === "setSoldOut" ? (action.value ? { sold_out: true, stock_bottles: 0 } : { sold_out: false })
+        : action.type === "setHidden" ? { hidden: action.value }
+        : action.type === "setYabie" ? { synced_with_yabie: action.value }
+        : action.type === "setSupplier" ? { supplier: action.value }
+        : action.type === "setStorage" ? { storage_location: action.value }
         : { by_the_glass: false };
       const { data: rows, error } = await supabase.from("wines").update(patch).in("id", ids).select("id");
       if (error) throw fail("Ändringen");

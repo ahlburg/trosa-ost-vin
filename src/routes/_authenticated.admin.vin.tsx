@@ -48,14 +48,14 @@ type FormValues = {
   region: string; grapes: string; tasting_notes: string; food_pairing: string; tasting_notes_en: string; food_pairing_en: string; image_url: string;
   bottle_size_ml: string; bottle_price_inc_vat: string; by_the_glass: boolean;
   glass_price_inc_vat: string; glass_pour_ml: string; stock_bottles: string;
-  purchase_price_ex_vat: string; supplier: string; storage_location: string; synced_with_yabie: boolean;
+  purchase_price_ex_vat: string; supplier: string; storage_location: string; synced_with_yabie: boolean; sold_out: boolean; hidden: boolean;
 };
 
 const EMPTY: FormValues = {
   producer: "", name: "", vintage: "", category: "", country: "", region: "", grapes: "",
   tasting_notes: "", food_pairing: "", tasting_notes_en: "", food_pairing_en: "", image_url: "", bottle_size_ml: "750", bottle_price_inc_vat: "",
   by_the_glass: false, glass_price_inc_vat: "", glass_pour_ml: "", stock_bottles: "0",
-  purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false,
+  purchase_price_ex_vat: "", supplier: "", storage_location: "", synced_with_yabie: false, sold_out: false, hidden: false,
 };
 
 const str = (v: string | number | null) => (v === null ? "" : String(v));
@@ -67,7 +67,7 @@ function toForm(w: AdminWine): FormValues {
     bottle_size_ml: str(w.bottle_size_ml), bottle_price_inc_vat: str(w.bottle_price_inc_vat), by_the_glass: w.by_the_glass,
     glass_price_inc_vat: str(w.glass_price_inc_vat), glass_pour_ml: str(w.glass_pour_ml), stock_bottles: str(w.stock_bottles),
     purchase_price_ex_vat: str(w.purchase_price_ex_vat), supplier: str(w.supplier), storage_location: str(w.storage_location),
-    synced_with_yabie: w.synced_with_yabie,
+    synced_with_yabie: w.synced_with_yabie, sold_out: w.sold_out, hidden: w.hidden,
   };
 }
 
@@ -87,6 +87,7 @@ function AdminWinesPage() {
   const [bulkCategory, setBulkCategory] = useState<string>(WINE_CATEGORIES[0]);
   const [bulkPercent, setBulkPercent] = useState("5");
   const [bulkGlass, setBulkGlass] = useState(true);
+  const [bulkText, setBulkText] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [editing, setEditing] = useState<{ id?: string; wine?: AdminWine } | null>(null);
@@ -120,7 +121,14 @@ function AdminWinesPage() {
   function buildBulkAction(): BulkAction | string {
     switch (bulkType) {
       case "delete": return { type: "delete" };
-      case "soldOut": return { type: "setStock", stock: 0 };
+      case "soldOutOn": return { type: "setSoldOut", value: true };
+      case "soldOutOff": return { type: "setSoldOut", value: false };
+      case "hide": return { type: "setHidden", value: true };
+      case "show": return { type: "setHidden", value: false };
+      case "yabieOn": return { type: "setYabie", value: true };
+      case "yabieOff": return { type: "setYabie", value: false };
+      case "setSupplier": return { type: "setSupplier", value: bulkText };
+      case "setStorage": return { type: "setStorage", value: bulkText };
       case "setStock": {
         const n = Number(bulkStock);
         return Number.isInteger(n) && n >= 0 ? { type: "setStock", stock: n } : "Ange lagersaldo som ett heltal.";
@@ -316,16 +324,26 @@ function AdminWinesPage() {
           <p className="text-sm font-medium">{selected.size} {selected.size === 1 ? "vin valt" : "viner valda"}</p>
           <select className={`${selectClass} max-w-[16rem]`} value={bulkType} onChange={(e) => setBulkType(e.target.value)} aria-label="Välj åtgärd">
             <option value="">Välj åtgärd …</option>
-            <option value="soldOut">Markera som slut i lager</option>
+            <option value="soldOutOn">Markera som slutsåld (visas överstruken)</option>
+            <option value="soldOutOff">Ta bort slutsåld-markering</option>
+            <option value="hide">Dölj från vinlistan</option>
+            <option value="show">Visa i vinlistan</option>
             <option value="setStock">Sätt lagersaldo …</option>
             <option value="adjustPrice">Höj/sänk priser med procent …</option>
             <option value="setCategory">Byt kategori …</option>
+            <option value="setSupplier">Sätt leverantör …</option>
+            <option value="setStorage">Sätt lagerplats …</option>
+            <option value="yabieOn">Markera som synkad med Yabie</option>
+            <option value="yabieOff">Ta bort Yabie-markering</option>
             <option value="glassOn">Sätt på glas</option>
             <option value="glassOff">Ta bort från glas</option>
             <option value="csv">Exportera till Excel (CSV)</option>
             <option value="delete">Radera …</option>
           </select>
           {bulkType === "setStock" && <Input className="w-24" inputMode="numeric" aria-label="Lagersaldo" value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} />}
+          {(bulkType === "setSupplier" || bulkType === "setStorage") && (
+            <Input className="w-56" aria-label="Nytt värde (tomt rensar fältet)" placeholder="Nytt värde (tomt rensar)" value={bulkText} onChange={(e) => setBulkText(e.target.value)} />
+          )}
           {bulkType === "setCategory" && (
             <select className={`${selectClass} max-w-[12rem]`} value={bulkCategory} onChange={(e) => setBulkCategory(e.target.value)} aria-label="Ny kategori">
               {WINE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -374,7 +392,11 @@ function AdminWinesPage() {
                     />
                   </td>
                   <td className="p-3">
-                    <p className="font-medium">{w.producer} – {w.name}{w.vintage ? ` ${w.vintage}` : ""}</p>
+                    <p className="font-medium">
+                      {w.producer} – {w.name}{w.vintage ? ` ${w.vintage}` : ""}
+                      {w.sold_out && <span className="ml-2 rounded-full border border-primary px-2 py-0.5 align-middle text-[10px] uppercase tracking-wider text-primary">Slutsåld</span>}
+                      {w.hidden && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 align-middle text-[10px] uppercase tracking-wider text-muted-foreground">Dold</span>}
+                    </p>
                     <p className="text-xs text-muted-foreground">{[w.region, w.country].filter(Boolean).join(", ")}</p>
                   </td>
                   <td className="p-3">{w.category}</td>
@@ -485,6 +507,14 @@ function AdminWinesPage() {
                   {text("glass_pour_ml", "Glasvolym (ml)", { inputMode: "numeric" })}
                 </div>
               )}
+              <label className="flex items-center gap-3 text-sm font-medium">
+                <Checkbox checked={values.sold_out} onCheckedChange={(c) => set("sold_out", c === true)} />
+                Slutsåld (visas överstruket med märket ”Slutsåld” i vinlistan)
+              </label>
+              <label className="flex items-center gap-3 text-sm font-medium">
+                <Checkbox checked={values.hidden} onCheckedChange={(c) => set("hidden", c === true)} />
+                Dölj från vinlistan
+              </label>
               <label className="flex items-center gap-3 text-sm font-medium">
                 <Checkbox checked={values.synced_with_yabie} onCheckedChange={(c) => set("synced_with_yabie", c === true)} />
                 Synkad med Yabie

@@ -137,6 +137,7 @@ export const sv = {
     categoryShort: { "Vitt": "Vitt", "Rött": "Rött", "Rosé": "Rosé", "Orange": "Orange", "Mousserande": "Mousserande", "Sött / Starkvin": "Sött / Starkvin" } as Record<string, string>,
     countryFilter: "Visa viner från",
     noMatch: "Inga viner matchar urvalet.",
+    soldOut: "Slutsåld",
     captionSuffix: "priser per glas och flaska",
     colWine: "Vin",
     colGlass: "Glas",

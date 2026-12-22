@@ -20,6 +20,7 @@ export type WineRow = {
   by_the_glass: boolean;
   glass_price_inc_vat: number | null;
   glass_pour_ml: number | null;
+  sold_out: boolean;
 };
 
 // Endast kolumner som får visas offentligt. Inköpspris, marginal och leverantör hämtas aldrig.
@@ -42,6 +43,7 @@ export const WINE_COLUMNS = [
   "by_the_glass",
   "glass_price_inc_vat",
   "glass_pour_ml",
+  "sold_out",
 ].join(",");
 
 // Ordningen på sidan. "category" är värdet i databasen.

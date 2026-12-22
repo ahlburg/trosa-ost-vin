@@ -139,6 +139,7 @@ export const en: Dict = {
     categoryShort: { "Vitt": "White", "Rött": "Red", "Rosé": "Rosé", "Orange": "Orange", "Mousserande": "Sparkling", "Sött / Starkvin": "Sweet / Fortified" },
     countryFilter: "Show wines from",
     noMatch: "No wines match your selection.",
+    soldOut: "Sold out",
     captionSuffix: "prices by the glass and bottle",
     colWine: "Wine",
     colGlass: "Glass",

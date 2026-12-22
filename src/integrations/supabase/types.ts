@@ -182,6 +182,8 @@ export type Database = {
           storage_location: string | null
           supplier: string | null
           synced_with_yabie: boolean
+          sold_out: boolean
+          hidden: boolean
           tasting_notes: string | null
           updated_at: string
           utpris_flaska_inkl_moms: number | null
@@ -213,6 +215,8 @@ export type Database = {
           storage_location?: string | null
           supplier?: string | null
           synced_with_yabie?: boolean
+          sold_out?: boolean
+          hidden?: boolean
           tasting_notes?: string | null
           updated_at?: string
           utpris_flaska_inkl_moms?: never
@@ -243,6 +247,8 @@ export type Database = {
           storage_location?: string | null
           supplier?: string | null
           synced_with_yabie?: boolean
+          sold_out?: boolean
+          hidden?: boolean
           tasting_notes?: string | null
           updated_at?: string
           utpris_flaska_inkl_moms?: never

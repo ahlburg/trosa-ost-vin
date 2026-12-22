@@ -26,7 +26,7 @@ function WineCell({ wine, onOpen, showCategory = false }: { wine: WineRow; onOpe
       <button
         type="button"
         onClick={() => onOpen(wine)}
-        className="text-left font-medium underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={`text-left font-medium underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${wine.sold_out ? "text-muted-foreground line-through" : "hover:text-primary hover:underline"}`}
         aria-haspopup="dialog"
         aria-label={t.wines.moreInfo(wine.name)}
       >
@@ -35,6 +35,11 @@ function WineCell({ wine, onOpen, showCategory = false }: { wine: WineRow; onOpe
       {showCategory && (
         <span className="ml-2 inline-block rounded-full bg-primary px-2.5 py-0.5 align-middle text-xs font-medium text-primary-foreground">
           {t.wines.categoryShort[wine.category] ?? wine.category}
+        </span>
+      )}
+      {wine.sold_out && (
+        <span className="ml-2 inline-block rounded-full border border-primary px-2.5 py-0.5 align-middle text-xs font-medium uppercase tracking-wider text-primary">
+          {t.wines.soldOut}
         </span>
       )}
       <p className="mt-0.5 text-sm text-muted-foreground">{details}</p>
@@ -55,7 +60,12 @@ function WineDialog({ wine, onClose }: { wine: WineRow | null; onClose: () => vo
         {wine && (
           <>
             <DialogHeader>
-              <DialogTitle className="text-3xl text-primary">{wineTitle(wine)}</DialogTitle>
+              <DialogTitle className="text-3xl text-primary">
+                {wineTitle(wine)}
+                {wine.sold_out && (
+                  <span className="ml-3 inline-block rounded-full border border-primary px-2.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider">{t.wines.soldOut}</span>
+                )}
+              </DialogTitle>
               <DialogDescription>
                 {[wine.producer, wineOrigin(wine, t.wines)].filter(Boolean).join(" · ")}
               </DialogDescription>
@@ -208,7 +218,7 @@ export function WinesPage() {
                   <th scope="row" className="break-words py-4 pr-3 text-left align-top font-normal">
                     <WineCell wine={wine} onOpen={setSelected} showCategory={activeCountry !== null} />
                   </th>
-                  <td className="py-4 text-right align-top font-display text-lg">
+                  <td className={`py-4 text-right align-top font-display text-lg ${wine.sold_out ? "text-muted-foreground line-through" : ""}`}>
                     {wine.by_the_glass && wine.glass_price_inc_vat != null ? (
                       <>
                         {t.price(formatPrice(wine.glass_price_inc_vat, locale))}
@@ -220,7 +230,7 @@ export function WinesPage() {
                       <span className="text-muted-foreground">–</span>
                     )}
                   </td>
-                  <td className="py-4 text-right align-top font-display text-lg">
+                  <td className={`py-4 text-right align-top font-display text-lg ${wine.sold_out ? "text-muted-foreground line-through" : ""}`}>
                     {t.price(formatPrice(wine.bottle_price_inc_vat, locale))}
                     {wine.bottle_size_ml !== 750 && (
                       <span className="block font-sans text-xs text-muted-foreground">{formatVolume(wine.bottle_size_ml, locale)}</span>
