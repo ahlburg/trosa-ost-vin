@@ -34,7 +34,7 @@ export const en: Dict = {
   error: { title: "The page could not be loaded", text: "Something went wrong on our side. Please try again or go back to the home page.", retry: "Try again", home: "Back to the home page" },
 
   images: {
-    hero: "Illustrative image: a generous cheese board and red wine in window light.",
+    hero: "A cheese board with bread, honey, fresh cheese, blue cheese and grapes, with wine glasses on a set table.",
     cheese: "Illustrative image: a cheese board with bread, honey and a glass of red wine.",
     tasting: "Illustrative image: guests sharing cheese and wine at a tasting.",
     bistro: "Illustrative image: a cosy wine bar with set tables and green plants.",

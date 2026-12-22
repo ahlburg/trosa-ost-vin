@@ -32,7 +32,7 @@ export const sv = {
   error: { title: "Sidan kunde inte laddas", text: "Något gick fel hos oss. Försök igen eller gå tillbaka till startsidan.", retry: "Försök igen", home: "Till startsidan" },
 
   images: {
-    hero: "Genrebild: en generös ostbricka och rött vin i fönsterljus.",
+    hero: "Ostbricka med bröd, honung, färskost, blåmögelost och druvor, med vinglas på dukat bord.",
     cheese: "Genrebild: ostbricka med bröd, honung och ett glas rött vin.",
     tasting: "Genrebild: gäster delar ost och vin under en provning.",
     bistro: "Genrebild: en trivsam vinbar med dukade bord och gröna växter.",

@@ -6,7 +6,7 @@ export function HomePage() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
-        <img src={"/images/ost-vin.webp"} alt={t.images.hero} width={1792} height={1008} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center]" />
+        <img src={"/images/ost-vin.webp"} alt={t.images.hero} width={1792} height={1008} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_62%]" />
         <div className="absolute inset-0 -z-10 bg-ink/55" />
         <div className="mx-auto max-w-6xl px-6 py-12 md:py-16">
         <p className="mb-6 text-sm uppercase tracking-[0.3em]">{t.home.eyebrow}</p>
