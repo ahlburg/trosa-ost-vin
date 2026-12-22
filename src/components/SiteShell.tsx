@@ -63,6 +63,9 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
                 <Button asChild variant="outline" size="sm">
                   <Link to="/admin/bord">Hantera bord</Link>
                 </Button>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/admin/texter">Texter</Link>
+                </Button>
                 <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>Logga ut</Button>
               </div>
             ) : null}

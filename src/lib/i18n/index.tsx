@@ -1,6 +1,10 @@
 // Språkstöd: svenska är standard, engelska ligger under /en/.
-import { Link, useRouterState } from "@tanstack/react-router";
-import type { ComponentProps } from "react";
+import { Link, rootRouteId, useMatch, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, type ComponentProps } from "react";
+
+import { applyOverrides, type SiteTextRow } from "@/lib/site-texts";
+import { siteTextsQuery } from "@/lib/site-texts-query";
 
 import { sv, type Dict } from "./sv";
 import { en } from "./en";
@@ -51,8 +55,13 @@ export function useLocale(): Locale {
   return localeFromPath(pathname);
 }
 
+/** Texter på besökarens språk, med personalens ändringar från /admin/texter ovanpå. */
 export function useT(): Dict {
-  return dictionaries[useLocale()];
+  const locale = useLocale();
+  // Startvärdet kommer från rotens loader, så att servern och webbläsaren visar samma text vid första visningen.
+  const initial = useMatch({ from: rootRouteId, select: (m) => m.loaderData as SiteTextRow[] | undefined });
+  const { data } = useQuery({ ...siteTextsQuery, ...(initial ? { initialData: initial } : {}) });
+  return useMemo(() => applyOverrides(dictionaries[locale], locale, data ?? []), [locale, data]);
 }
 
 type LocLinkProps = Omit<ComponentProps<typeof Link>, "to"> & { page: PageKey };

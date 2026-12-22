@@ -15,6 +15,7 @@ import { SiteShell } from "../components/SiteShell";
 import { Toaster } from "../components/ui/sonner";
 import { supabase } from "../integrations/supabase/client";
 import appCss from "../styles.css?url";
+import { siteTextsQuery } from "../lib/site-texts-query";
 import { LocLink, localeFromPath, useLocale, useT } from "../lib/i18n";
 
 function NotFoundComponent() {
@@ -78,6 +79,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteTextsQuery),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or

@@ -29,6 +29,7 @@ import { Route as EnVisitRouteImport } from './routes/en.visit'
 import { Route as EnWineListRouteImport } from './routes/en.wine-list'
 import { Route as AuthenticatedAdminBordRouteImport } from './routes/_authenticated.admin.bord'
 import { Route as AuthenticatedAdminProvningarRouteImport } from './routes/_authenticated.admin.provningar'
+import { Route as AuthenticatedAdminTexterRouteImport } from './routes/_authenticated.admin.texter'
 import { Route as AuthenticatedAdminVinRouteImport } from './routes/_authenticated.admin.vin'
 
 const IndexRoute = IndexRouteImport.update({
@@ -131,6 +132,12 @@ const AuthenticatedAdminProvningarRoute =
     path: '/admin/provningar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminTexterRoute =
+  AuthenticatedAdminTexterRouteImport.update({
+    id: '/admin/texter',
+    path: '/admin/texter',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminVinRoute = AuthenticatedAdminVinRouteImport.update({
   id: '/admin/vin',
   path: '/admin/vin',
@@ -157,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/en/': typeof EnIndexRoute
   '/admin/bord': typeof AuthenticatedAdminBordRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
+  '/admin/texter': typeof AuthenticatedAdminTexterRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
 }
 export interface FileRoutesByTo {
@@ -179,6 +187,7 @@ export interface FileRoutesByTo {
   '/en': typeof EnIndexRoute
   '/admin/bord': typeof AuthenticatedAdminBordRoute
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
+  '/admin/texter': typeof AuthenticatedAdminTexterRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
 }
 export interface FileRoutesById {
@@ -203,6 +212,7 @@ export interface FileRoutesById {
   '/en/': typeof EnIndexRoute
   '/_authenticated/admin/bord': typeof AuthenticatedAdminBordRoute
   '/_authenticated/admin/provningar': typeof AuthenticatedAdminProvningarRoute
+  '/_authenticated/admin/texter': typeof AuthenticatedAdminTexterRoute
   '/_authenticated/admin/vin': typeof AuthenticatedAdminVinRoute
 }
 export interface FileRouteTypes {
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/en/'
     | '/admin/bord'
     | '/admin/provningar'
+    | '/admin/texter'
     | '/admin/vin'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/en'
     | '/admin/bord'
     | '/admin/provningar'
+    | '/admin/texter'
     | '/admin/vin'
   id:
     | '__root__'
@@ -272,6 +284,7 @@ export interface FileRouteTypes {
     | '/en/'
     | '/_authenticated/admin/bord'
     | '/_authenticated/admin/provningar'
+    | '/_authenticated/admin/texter'
     | '/_authenticated/admin/vin'
   fileRoutesById: FileRoutesById
 }
@@ -438,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProvningarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/texter': {
+      id: '/_authenticated/admin/texter'
+      path: '/admin/texter'
+      fullPath: '/admin/texter'
+      preLoaderRoute: typeof AuthenticatedAdminTexterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/vin': {
       id: '/_authenticated/admin/vin'
       path: '/admin/vin'
@@ -451,12 +471,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminBordRoute: typeof AuthenticatedAdminBordRoute
   AuthenticatedAdminProvningarRoute: typeof AuthenticatedAdminProvningarRoute
+  AuthenticatedAdminTexterRoute: typeof AuthenticatedAdminTexterRoute
   AuthenticatedAdminVinRoute: typeof AuthenticatedAdminVinRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminBordRoute: AuthenticatedAdminBordRoute,
   AuthenticatedAdminProvningarRoute: AuthenticatedAdminProvningarRoute,
+  AuthenticatedAdminTexterRoute: AuthenticatedAdminTexterRoute,
   AuthenticatedAdminVinRoute: AuthenticatedAdminVinRoute,
 }
 
