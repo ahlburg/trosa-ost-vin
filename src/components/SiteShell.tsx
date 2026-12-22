@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
-import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
+import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa6";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { LocLink, useT, type PageKey } from "@/lib/i18n";
 import { SOCIAL_LINKS } from "@/lib/site";
 
-const SOCIAL_ICONS = { Instagram: FaInstagram, Facebook: FaFacebookF, TikTok: FaTiktok } as const;
+const SOCIAL_ICONS = { Instagram: FaInstagram, Facebook: FaFacebookF, TikTok: FaTiktok, WhatsApp: FaWhatsapp } as const;
 
 const NAV_PAGES = ["home", "menu", "wines", "gift", "about", "visit"] as const satisfies readonly PageKey[];
 
