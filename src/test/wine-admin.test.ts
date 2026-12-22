@@ -81,3 +81,13 @@ describe("slutsåld och dolda viner", () => {
     expect(bulkInputSchema.safeParse({ ids: [id], action: { type: "setHidden", value: true } }).success).toBe(true);
   });
 });
+
+describe("provningars ikon och bilder", () => {
+  it("godtar emojis, tomt blir null och för många avvisas", async () => {
+    const { tastingMediaSchema } = await import("@/lib/tasting-media");
+    expect(tastingMediaSchema.parse({ emoji: " 🍷🧀 ", imageUrls: [] }).emoji).toBe("🍷🧀");
+    expect(tastingMediaSchema.parse({ emoji: "", imageUrls: [] }).emoji).toBeNull();
+    expect(tastingMediaSchema.safeParse({ emoji: "🍷🍷🍷🍷🍷", imageUrls: [] }).success).toBe(false);
+    expect(tastingMediaSchema.safeParse({ emoji: null, imageUrls: Array(7).fill("x") }).success).toBe(false);
+  });
+});

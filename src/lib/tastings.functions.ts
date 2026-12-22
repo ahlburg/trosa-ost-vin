@@ -6,6 +6,9 @@ import { createPublicClient } from "@/lib/public-client";
 import { assertAdmin } from "@/lib/admin-auth";
 import { sendBookingEmails } from "@/lib/booking-email";
 import { bookingInputSchema, tastingInputSchema } from "@/lib/tasting-schemas";
+import { tastingMediaSchema } from "@/lib/tasting-media";
+import { isOwnWineImage } from "@/lib/wine-admin";
+import { getSupabaseConfig } from "@/integrations/supabase/config";
 
 export const listUpcomingTastings = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = createPublicClient();
@@ -64,7 +67,7 @@ export const listAdminTastings = createServerFn({ method: "GET" })
 
     const { data: tastings, error: tastingsError } = await supabase
       .from("tastings")
-      .select("id, title, description, title_en, description_en, starts_at, capacity, created_at")
+      .select("id, title, description, title_en, description_en, emoji, image_urls, starts_at, capacity, created_at")
       .order("starts_at", { ascending: true })
       .limit(100);
     if (tastingsError) throw new Error("Provningarna kunde inte hämtas.");
@@ -90,6 +93,7 @@ export const createTasting = createServerFn({ method: "POST" })
   .inputValidator(tastingInputSchema)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
+    assertOwnImages(data.imageUrls);
     const { data: tasting, error } = await context.supabase
       .from("tastings")
       .insert({
@@ -99,11 +103,32 @@ export const createTasting = createServerFn({ method: "POST" })
         description_en: data.descriptionEn || null,
         starts_at: data.startsAt,
         capacity: data.capacity,
+        emoji: data.emoji,
+        image_urls: data.imageUrls,
       })
       .select("id")
       .single();
     if (error) throw new Error("Provningen kunde inte sparas.");
     return tasting;
+  });
+
+function assertOwnImages(urls: string[]) {
+  const base = getSupabaseConfig().url;
+  if (urls.some((u) => !isOwnWineImage(u, base))) throw new Error("Bilderna måste vara uppladdade via sidan.");
+}
+
+export const updateTastingMedia = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(tastingMediaSchema.extend({ id: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    assertOwnImages(data.imageUrls);
+    const { error } = await context.supabase
+      .from("tastings")
+      .update({ emoji: data.emoji, image_urls: data.imageUrls })
+      .eq("id", data.id);
+    if (error) throw new Error("Ikon och bilder kunde inte sparas.");
+    return { ok: true as const };
   });
 
 export const deleteTasting = createServerFn({ method: "POST" })

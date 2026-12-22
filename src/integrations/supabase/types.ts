@@ -88,7 +88,9 @@ export type Database = {
           created_at: string
           description: string
           description_en: string | null
+          emoji: string | null
           id: string
+          image_urls: string[]
           starts_at: string
           title: string
           title_en: string | null
@@ -99,7 +101,9 @@ export type Database = {
           created_at?: string
           description?: string
           description_en?: string | null
+          emoji?: string | null
           id?: string
+          image_urls?: string[]
           starts_at: string
           title: string
           title_en: string | null
@@ -109,7 +113,9 @@ export type Database = {
           created_at?: string
           description?: string
           description_en?: string | null
+          emoji?: string | null
           id?: string
+          image_urls?: string[]
           starts_at?: string
           title?: string
           title_en?: string | null
@@ -310,7 +316,9 @@ export type Database = {
           capacity: number
           description: string
           description_en: string | null
+          emoji: string | null
           id: string
+          image_urls: string[]
           starts_at: string
           title: string
           title_en: string | null

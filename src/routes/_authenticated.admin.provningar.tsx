@@ -5,8 +5,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { createTasting, deleteTasting, deleteTastingBooking, listAdminTastings } from "@/lib/tastings.functions";
+import { createTasting, deleteTasting, deleteTastingBooking, listAdminTastings, updateTastingMedia } from "@/lib/tastings.functions";
+import { removeWineImageFile } from "@/lib/wine-image";
+import { wineImagePath } from "@/lib/wine-admin";
+import { getSupabaseConfig } from "@/integrations/supabase/config";
+import { TastingMediaFields } from "@/components/TastingMediaFields";
 import { DEFAULT_TASTING_CAPACITY, tastingInputSchema } from "@/lib/tasting-schemas";
+import { tastingMediaSchema } from "@/lib/tasting-media";
 import { formatBookingDate, formatTastingDate } from "@/lib/tasting-format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +56,52 @@ function AdminTastingsPage() {
   const runDeleteTasting = useServerFn(deleteTasting);
   const runDeleteBooking = useServerFn(deleteTastingBooking);
   const [busy, setBusy] = useState(false);
+  const runUpdateMedia = useServerFn(updateTastingMedia);
+  // Ikon och bilder för formuläret "ny provning"
+  const [newEmoji, setNewEmoji] = useState("");
+  const [newImages, setNewImages] = useState<string[]>([]);
+  const [newUploads, setNewUploads] = useState<string[]>([]);
+  // Redigering av ikon/bilder på befintlig provning
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editEmoji, setEditEmoji] = useState("");
+  const [editImages, setEditImages] = useState<string[]>([]);
+  const [editUploads, setEditUploads] = useState<string[]>([]);
+
+  const toPath = (url: string) => wineImagePath(url, getSupabaseConfig().url);
+  const cleanFiles = (urls: string[]) => Promise.all(urls.map((u) => removeWineImageFile(toPath(u))));
+
+  function startEdit(t: { id: string; emoji: string | null; image_urls: string[] }) {
+    void cleanFiles(editUploads);
+    setEditUploads([]);
+    setEditId(t.id);
+    setEditEmoji(t.emoji ?? "");
+    setEditImages(t.image_urls);
+  }
+  function cancelEdit() {
+    void cleanFiles(editUploads);
+    setEditUploads([]);
+    setEditId(null);
+  }
+  async function saveEdit(tasting: { id: string; image_urls: string[] }) {
+    const parsed = tastingMediaSchema.safeParse({ emoji: editEmoji, imageUrls: editImages });
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Kontrollera ikon och bilder."); return; }
+    setBusy(true);
+    try {
+      await runUpdateMedia({ data: { id: tasting.id, ...parsed.data } });
+      // Bort-valda bilder och oanvända uppladdningar städas ur lagringen.
+      const dropped = tasting.image_urls.filter((u) => !editImages.includes(u));
+      const unused = editUploads.filter((u) => !editImages.includes(u));
+      await cleanFiles([...dropped, ...unused]);
+      setEditUploads([]);
+      setEditId(null);
+      await refresh();
+      toast.success("Ikon och bilder är sparade.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Det gick inte att spara.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function refresh() {
     await Promise.all([
@@ -71,6 +122,8 @@ function AdminTastingsPage() {
       descriptionEn: values.get("descriptionEn"),
       startsAt: localDate ? new Date(localDate).toISOString() : "",
       capacity: values.get("capacity") || DEFAULT_TASTING_CAPACITY,
+      emoji: newEmoji,
+      imageUrls: newImages,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Kontrollera uppgifterna om provningen.");
@@ -80,7 +133,9 @@ function AdminTastingsPage() {
     setBusy(true);
     try {
       await runCreate({ data: parsed.data });
+      await cleanFiles(newUploads.filter((u) => !newImages.includes(u)));
       form.reset();
+      setNewEmoji(""); setNewImages([]); setNewUploads([]);
       await refresh();
       toast.success("Provningen är publicerad på gästsidan.");
     } catch (error) {
@@ -94,7 +149,9 @@ function AdminTastingsPage() {
     if (!window.confirm(`Ta bort ”${title}” och alla dess bokningar?`)) return;
     setBusy(true);
     try {
+      const images = tastings.find((x) => x.id === id)?.image_urls ?? [];
       await runDeleteTasting({ data: { id } });
+      await cleanFiles(images);
       await refresh();
       toast.success("Provningen har tagits bort.");
     } catch (error) {
@@ -159,6 +216,15 @@ function AdminTastingsPage() {
               <label className="mb-2 block text-sm font-medium" htmlFor="tasting-description-en">Beskrivning på engelska (valfritt)</label>
               <Textarea id="tasting-description-en" name="descriptionEn" rows={4} maxLength={1500} />
             </div>
+            <TastingMediaFields
+              idPrefix="new-tasting"
+              emoji={newEmoji}
+              images={newImages}
+              disabled={busy}
+              onEmojiChange={setNewEmoji}
+              onImagesChange={setNewImages}
+              onUploaded={(u) => setNewUploads((l) => [...l, u])}
+            />
             <Button type="submit" disabled={busy}>{busy ? "Sparar …" : "Publicera provning"}</Button>
           </form>
         </div>
@@ -175,7 +241,7 @@ function AdminTastingsPage() {
                   <article key={tasting.id} className="border border-border bg-card p-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <h3 className="text-2xl text-primary">{tasting.title}</h3>
+                        <h3 className="text-2xl text-primary">{tasting.emoji && <span className="mr-2" aria-hidden="true">{tasting.emoji}</span>}{tasting.title}</h3>
                         <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays aria-hidden="true" /> {formatTastingDate(tasting.starts_at)}</p>
                         <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><Users aria-hidden="true" /> {bookedSeats} av {tasting.capacity} platser bokade</p>
                       </div>
@@ -184,6 +250,30 @@ function AdminTastingsPage() {
                       </Button>
                     </div>
                     {tasting.description && <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{tasting.description}</p>}
+                    {editId === tasting.id ? (
+                      <div className="mt-5 space-y-4 border border-border bg-background p-4">
+                        <TastingMediaFields
+                          idPrefix={`edit-${tasting.id}`}
+                          emoji={editEmoji}
+                          images={editImages}
+                          disabled={busy}
+                          onEmojiChange={setEditEmoji}
+                          onImagesChange={setEditImages}
+                          onUploaded={(u) => setEditUploads((l) => [...l, u])}
+                        />
+                        <div className="flex gap-3">
+                          <Button type="button" size="sm" disabled={busy} onClick={() => saveEdit(tasting)}>Spara</Button>
+                          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={cancelEdit}>Avbryt</Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        {tasting.image_urls.slice(0, 4).map((u) => <img key={u} src={u} alt="" className="h-12 w-16 rounded object-cover" />)}
+                        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => startEdit(tasting)}>
+                          {tasting.emoji || tasting.image_urls.length ? "Ändra ikon och bilder" : "Lägg till ikon och bilder"}
+                        </Button>
+                      </div>
+                    )}
                     <div className="mt-6 border-t border-border pt-5">
                       <h4 className="font-medium">Gäster</h4>
                       {tasting.bookings.length === 0 ? (

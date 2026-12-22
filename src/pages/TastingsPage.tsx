@@ -28,6 +28,22 @@ function validationMessage(t: Dict, field: unknown): string {
   }
 }
 
+// Första bilden visas stor, övriga som små bilder under.
+function TastingGallery({ urls, title }: { urls: string[]; title: string }) {
+  if (!urls || urls.length === 0) return null;
+  const [first, ...rest] = urls;
+  return (
+    <div className="-mx-6 -mt-6 mb-6 md:-mx-8 md:-mt-8">
+      <img src={first} alt={title} loading="lazy" className="aspect-[16/9] w-full object-cover" />
+      {rest.length > 0 && (
+        <div className="mt-1 grid grid-cols-5 gap-1">
+          {rest.map((u) => <img key={u} src={u} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TastingsPage() {
   const t = useT();
   const locale = useLocale();
@@ -104,8 +120,12 @@ export function TastingsPage() {
               const description = locale === "en" ? tasting.description_en || tasting.description : tasting.description;
               return (
                 <article key={tasting.id} className="flex flex-col border border-border bg-card p-6 md:p-8">
+                  <TastingGallery urls={tasting.image_urls} title={title} />
                   <div className="flex items-start justify-between gap-4">
-                    <h2 className="text-3xl text-primary">{title}</h2>
+                    <h2 className="text-3xl text-primary">
+                      {tasting.emoji && <span className="mr-2" aria-hidden="true">{tasting.emoji}</span>}
+                      {title}
+                    </h2>
                     <span className="shrink-0 bg-secondary px-3 py-1 text-sm text-secondary-foreground">
                       {tasting.available_seats > 0 ? t.tastings.seatsLeft(tasting.available_seats) : t.tastings.full}
                     </span>

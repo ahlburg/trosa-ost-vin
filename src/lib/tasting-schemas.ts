@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tastingMediaSchema } from "@/lib/tasting-media";
 
 export const DEFAULT_TASTING_CAPACITY = 12;
 export const MAX_BOOKING_PARTY_SIZE = 12;
@@ -18,6 +19,9 @@ export const tastingInputSchema = z.object({
   descriptionEn: z.preprocess((v) => (v == null ? "" : v), z.string().trim().max(1500, "Den engelska beskrivningen får vara högst 1 500 tecken.")),
   startsAt: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Ange datum och tid.").refine((value) => Date.parse(value) > Date.now(), "Provningen måste vara i framtiden."),
   capacity: z.coerce.number().int("Antalet platser måste vara ett heltal.").min(1, "Minst en plats krävs.").max(100, "Högst 100 platser.").default(DEFAULT_TASTING_CAPACITY),
+}).extend({
+  emoji: tastingMediaSchema.shape.emoji.default(null),
+  imageUrls: tastingMediaSchema.shape.imageUrls.default([]),
 });
 
 export type BookingInput = z.infer<typeof bookingInputSchema>;

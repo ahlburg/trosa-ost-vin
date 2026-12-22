@@ -19,12 +19,12 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 // Returnerar den publika adressen och filnamnet i bucketen.
-export async function uploadWineImage(file: File): Promise<{ url: string; path: string }> {
+export async function uploadWineImage(file: File, folder = ""): Promise<{ url: string; path: string }> {
   if (!ACCEPTED.includes(file.type)) throw new Error("Välj en bild i formatet JPG, PNG eller WebP.");
   if (file.size > MAX_WINE_IMAGE_BYTES * 3) throw new Error("Bilden är för stor. Välj en under 15 MB.");
   const blob = await shrink(file);
   if (blob.size > MAX_WINE_IMAGE_BYTES) throw new Error("Bilden blev för stor efter förminskning.");
-  const path = `${crypto.randomUUID()}.webp`;
+  const path = `${folder ? `${folder}/` : ""}${crypto.randomUUID()}.webp`;
   const { error } = await supabase.storage.from(WINE_IMAGE_BUCKET).upload(path, blob, {
     contentType: "image/webp",
     cacheControl: "31536000",
