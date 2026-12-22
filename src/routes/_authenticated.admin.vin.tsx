@@ -205,7 +205,12 @@ function AdminWinesPage() {
     event.preventDefault();
     setDragOver(false);
     if (uploading || busy) return;
-    void handleImageChosen(event.dataTransfer.files?.[0]);
+    const file = Array.from(event.dataTransfer.files ?? []).find((f) => f.type.startsWith("image/")) ?? event.dataTransfer.files?.[0];
+    if (!file) {
+      toast.error("Det där var ingen bildfil. Dra en JPG-, PNG- eller WebP-fil från din dator (inte en bild från en webbsida), eller använd knappen Välj bild.");
+      return;
+    }
+    void handleImageChosen(file);
   }
   async function handleImageChosen(file: File | undefined) {
     if (!file) return;
@@ -416,7 +421,11 @@ function AdminWinesPage() {
       )}
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && closeDialog()}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent
+          className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { if (!(e.target as HTMLElement).closest("[data-dropzone]")) { e.preventDefault(); handleDrop(e as unknown as DragEvent<HTMLDivElement>); } }}
+        >
           <DialogHeader>
             <DialogTitle>{editing?.id ? "Redigera vin" : "Nytt vin"}</DialogTitle>
             <DialogDescription>Fält med * är obligatoriska. Ändringar syns direkt i vinlistan.</DialogDescription>
@@ -447,8 +456,9 @@ function AdminWinesPage() {
             <div>
               <p className="mb-1.5 text-sm font-medium">Bild på flaskan</p>
               <div
+                data-dropzone
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-                onDragLeave={() => setDragOver(false)}
+                onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false); }}
                 onDrop={handleDrop}
                 className={`flex flex-wrap items-center gap-5 rounded-md border-2 border-dashed p-4 transition-colors ${dragOver ? "border-primary bg-primary/10" : "border-border bg-background"}`}
               >
