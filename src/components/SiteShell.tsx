@@ -29,12 +29,12 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
   return (
     <div className="flex min-h-screen flex-col font-sans">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3 lg:flex-nowrap">
           <LocLink page="home" className="shrink-0" aria-label="Trosa Ost & Vin">
             <img src="/images/logo.png" alt="Trosa Ost & Vin" width={272} height={260} className="h-20 w-auto md:h-24" />
           </LocLink>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <nav aria-label={t.nav.label} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium uppercase tracking-widest">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:flex-nowrap lg:gap-x-6">
+            <nav aria-label={t.nav.label} className="flex flex-wrap items-center gap-x-5 gap-y-2 lg:flex-nowrap lg:whitespace-nowrap text-sm font-medium uppercase tracking-widest">
               {NAV_PAGES.map((page, index) => (
                 <Fragment key={page}>
                   {index > 0 && <span aria-hidden="true" className="hidden h-4 w-px bg-border lg:block" />}
@@ -52,25 +52,28 @@ export function SiteShell({ children, user }: { children: ReactNode; user: User 
               <LocLink page="tastings">{t.nav.tastings}</LocLink>
             </Button>
             <LanguageSwitcher />
-            {user ? (
-              <div className="flex items-center gap-2">
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/admin/provningar">Hantera provningar</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/admin/vin">Hantera viner</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/admin/bord">Hantera bord</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/admin/texter">Texter</Link>
-                </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>Logga ut</Button>
-              </div>
-            ) : null}
           </div>
         </div>
+        {user ? (
+          <div className="border-t border-border bg-secondary/50">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-2 px-6 py-2">
+              <span className="mr-auto text-xs uppercase tracking-widest text-muted-foreground">Administration</span>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/admin/provningar">Hantera provningar</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/admin/vin">Hantera viner</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/admin/bord">Hantera bord</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/admin/texter">Texter</Link>
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={handleSignOut}>Logga ut</Button>
+            </div>
+          </div>
+        ) : null}
       </header>
       <main className="flex-1">{children}</main>
       <footer className="bg-ink text-ink-foreground">
