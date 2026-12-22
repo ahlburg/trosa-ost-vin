@@ -112,3 +112,45 @@ export function wineImagePath(url: string | null, supabaseUrl: string): string |
   if (!url || !isOwnWineImage(url, supabaseUrl)) return null;
   return decodeURIComponent(url.slice(wineImagePrefix(supabaseUrl).length).split("?")[0] ?? "") || null;
 }
+
+// ---------- Åtgärder på flera viner ----------
+
+export const bulkActionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("delete") }),
+  z.object({ type: z.literal("setStock"), stock: z.number().int().min(0).max(100000) }),
+  z.object({ type: z.literal("setCategory"), category: z.enum(WINE_CATEGORIES) }),
+  z.object({ type: z.literal("glassOn") }),
+  z.object({ type: z.literal("glassOff") }),
+  z.object({
+    type: z.literal("adjustPrice"),
+    percent: z.number().min(-50).max(100),
+    includeGlass: z.boolean(),
+  }),
+]);
+export type BulkAction = z.infer<typeof bulkActionSchema>;
+
+export const bulkInputSchema = z.object({
+  ids: z.array(z.string().uuid()).min(1).max(500),
+  action: bulkActionSchema,
+});
+
+/** Höjer eller sänker ett pris med ett antal procent och avrundar till närmaste 5 kr. */
+export function adjustPrice(price: number, percent: number): number {
+  return Math.max(0, Math.round((price * (1 + percent / 100)) / 5) * 5);
+}
+
+const csvCell = (v: string | number | boolean | null) => {
+  const s = v === null ? "" : String(v);
+  return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+/** CSV som Excel öppnar rätt på svenska (semikolon, decimalkomma, UTF-8 med BOM). */
+export function winesToCsv(wines: AdminWine[]): string {
+  const header = ["Producent", "Namn", "Årgång", "Kategori", "Land", "Region", "Druvor", "Flaskstorlek ml", "Inköpspris ex moms", "Flaskpris inkl moms", "På glas", "Glaspris inkl moms", "Lager"];
+  const num = (n: number | null) => (n === null ? "" : String(n).replace(".", ","));
+  const rows = wines.map((w) => [
+    w.producer, w.name, w.vintage, w.category, w.country, w.region, w.grapes, w.bottle_size_ml,
+    num(w.purchase_price_ex_vat), num(w.bottle_price_inc_vat), w.by_the_glass ? "Ja" : "Nej", num(w.glass_price_inc_vat), w.stock_bottles,
+  ]);
+  return "\uFEFF" + [header, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n");
+}

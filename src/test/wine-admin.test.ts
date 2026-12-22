@@ -47,3 +47,26 @@ describe("vinbilder", () => {
     expect(wineImagePath(null, base)).toBeNull();
   });
 });
+
+describe("flervalsåtgärder", () => {
+  it("avrundar justerade priser till närmaste 5 kr", async () => {
+    const { adjustPrice } = await import("@/lib/wine-admin");
+    expect(adjustPrice(795, 5)).toBe(835);
+    expect(adjustPrice(620, -10)).toBe(560);
+    expect(adjustPrice(10, -50)).toBe(5);
+  });
+  it("godtar giltiga åtgärder och avvisar ogiltiga", async () => {
+    const { bulkInputSchema } = await import("@/lib/wine-admin");
+    const id = "33333333-3333-4333-a333-333333333333";
+    expect(bulkInputSchema.safeParse({ ids: [id], action: { type: "setStock", stock: 0 } }).success).toBe(true);
+    expect(bulkInputSchema.safeParse({ ids: [id], action: { type: "setCategory", category: "Öl" } }).success).toBe(false);
+    expect(bulkInputSchema.safeParse({ ids: [], action: { type: "delete" } }).success).toBe(false);
+    expect(bulkInputSchema.safeParse({ ids: [id], action: { type: "adjustPrice", percent: 500, includeGlass: true } }).success).toBe(false);
+  });
+  it("skapar CSV med semikolon, decimalkomma och citattecken", async () => {
+    const { winesToCsv } = await import("@/lib/wine-admin");
+    const csv = winesToCsv([{ producer: 'A "B"', name: "Rosso; röd", vintage: "2020", category: "Rött", country: "Italien", region: null, grapes: null, bottle_size_ml: 750, purchase_price_ex_vat: 155.5, bottle_price_inc_vat: 620, by_the_glass: true, glass_price_inc_vat: 120, stock_bottles: 3 } as never]);
+    const lines = csv.replace("\uFEFF", "").split("\r\n");
+    expect(lines[1]).toBe('"A ""B""";"Rosso; röd";2020;Rött;Italien;;;750;155,5;620;Ja;120;3');
+  });
+});

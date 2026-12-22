@@ -5,8 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { deleteWine, listAdminWines, saveWine } from "@/lib/wines-admin.functions";
-import { WINE_CATEGORIES, WINE_VINTAGES, wineImagePath, wineInputSchema, type AdminWine } from "@/lib/wine-admin";
+import { bulkUpdateWines, deleteWine, listAdminWines, saveWine } from "@/lib/wines-admin.functions";
+import { WINE_CATEGORIES, WINE_VINTAGES, winesToCsv, wineImagePath, wineInputSchema, type AdminWine, type BulkAction } from "@/lib/wine-admin";
 import { removeWineImageFile, uploadWineImage } from "@/lib/wine-image";
 import { getSupabaseConfig } from "@/integrations/supabase/config";
 import { formatPrice } from "@/lib/wines";
@@ -79,6 +79,14 @@ function AdminWinesPage() {
   const queryClient = useQueryClient();
   const runSave = useServerFn(saveWine);
   const runDelete = useServerFn(deleteWine);
+  const runBulk = useServerFn(bulkUpdateWines);
+  // Flervalsåtgärder
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkType, setBulkType] = useState("");
+  const [bulkStock, setBulkStock] = useState("0");
+  const [bulkCategory, setBulkCategory] = useState<string>(WINE_CATEGORIES[0]);
+  const [bulkPercent, setBulkPercent] = useState("5");
+  const [bulkGlass, setBulkGlass] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [editing, setEditing] = useState<{ id?: string; wine?: AdminWine } | null>(null);
@@ -98,6 +106,76 @@ function AdminWinesPage() {
         (!q || [w.producer, w.name, w.region, w.country, w.grapes].some((f) => f?.toLowerCase().includes(q))),
     );
   }, [wines, search, category]);
+
+  const chosen = wines.filter((w) => selected.has(w.id));
+  const allVisibleChosen = visible.length > 0 && visible.every((w) => selected.has(w.id));
+  const someVisibleChosen = visible.some((w) => selected.has(w.id));
+  function toggleOne(id: string, on: boolean) {
+    setSelected((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
+  }
+  function toggleAllVisible(on: boolean) {
+    setSelected((s) => { const n = new Set(s); for (const w of visible) { if (on) n.add(w.id); else n.delete(w.id); } return n; });
+  }
+
+  function buildBulkAction(): BulkAction | string {
+    switch (bulkType) {
+      case "delete": return { type: "delete" };
+      case "soldOut": return { type: "setStock", stock: 0 };
+      case "setStock": {
+        const n = Number(bulkStock);
+        return Number.isInteger(n) && n >= 0 ? { type: "setStock", stock: n } : "Ange lagersaldo som ett heltal.";
+      }
+      case "setCategory": return { type: "setCategory", category: bulkCategory as (typeof WINE_CATEGORIES)[number] };
+      case "glassOn": return { type: "glassOn" };
+      case "glassOff": return { type: "glassOff" };
+      case "adjustPrice": {
+        const n = Number(bulkPercent.replace(",", "."));
+        return Number.isFinite(n) && n >= -50 && n <= 100 && n !== 0 ? { type: "adjustPrice", percent: n, includeGlass: bulkGlass } : "Ange procent mellan -50 och 100.";
+      }
+      default: return "Välj en åtgärd.";
+    }
+  }
+
+  async function handleBulk() {
+    if (bulkType === "csv") {
+      const blob = new Blob([winesToCsv(chosen)], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `viner-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      return;
+    }
+    const action = buildBulkAction();
+    if (typeof action === "string") { toast.error(action); return; }
+    const n = chosen.length;
+    const what = n === 1 ? "1 valt vin" : `${n} valda viner`;
+    const question =
+      action.type === "delete" ? `Ta bort ${what}? Det går inte att ångra.`
+      : action.type === "adjustPrice" ? `${action.percent > 0 ? "Höj" : "Sänk"} flaskpriset${action.includeGlass ? " och glaspriset" : ""} med ${Math.abs(action.percent)} % på ${what}? Priserna avrundas till närmaste 5 kr.`
+      : `Utför åtgärden på ${what}?`;
+    if (!window.confirm(question)) return;
+    setBusy(true);
+    try {
+      const result = await runBulk({ data: { ids: chosen.map((w) => w.id), action } });
+      if (action.type === "delete") {
+        const base = getSupabaseConfig().url;
+        await Promise.all(chosen.map((w) => removeWineImageFile(wineImagePath(w.image_url, base))));
+      }
+      await refresh();
+      setSelected(new Set());
+      setBulkType("");
+      toast.success(
+        result.skipped > 0
+          ? `${result.changed} ändrade. ${result.skipped} hoppades över eftersom glaspris saknas.`
+          : `${result.changed} ${result.changed === 1 ? "vin" : "viner"} ${action.type === "delete" ? "borttaget" : "uppdaterat"}.`,
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Åtgärden kunde inte utföras.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function openNew() {
     setValues(EMPTY);
@@ -233,6 +311,40 @@ function AdminWinesPage() {
         <p className="self-center text-sm text-muted-foreground">{visible.length} av {wines.length} viner</p>
       </div>
 
+      {selected.size > 0 && (
+        <div role="region" aria-label="Åtgärder för valda viner" className="sticky top-0 z-20 mt-6 flex flex-wrap items-center gap-3 border border-primary/40 bg-card p-3 shadow-sm">
+          <p className="text-sm font-medium">{selected.size} {selected.size === 1 ? "vin valt" : "viner valda"}</p>
+          <select className={`${selectClass} max-w-[16rem]`} value={bulkType} onChange={(e) => setBulkType(e.target.value)} aria-label="Välj åtgärd">
+            <option value="">Välj åtgärd …</option>
+            <option value="soldOut">Markera som slut i lager</option>
+            <option value="setStock">Sätt lagersaldo …</option>
+            <option value="adjustPrice">Höj/sänk priser med procent …</option>
+            <option value="setCategory">Byt kategori …</option>
+            <option value="glassOn">Sätt på glas</option>
+            <option value="glassOff">Ta bort från glas</option>
+            <option value="csv">Exportera till Excel (CSV)</option>
+            <option value="delete">Radera …</option>
+          </select>
+          {bulkType === "setStock" && <Input className="w-24" inputMode="numeric" aria-label="Lagersaldo" value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} />}
+          {bulkType === "setCategory" && (
+            <select className={`${selectClass} max-w-[12rem]`} value={bulkCategory} onChange={(e) => setBulkCategory(e.target.value)} aria-label="Ny kategori">
+              {WINE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          )}
+          {bulkType === "adjustPrice" && (
+            <>
+              <Input className="w-24" inputMode="decimal" aria-label="Procent (minus för att sänka)" value={bulkPercent} onChange={(e) => setBulkPercent(e.target.value)} />
+              <span className="text-sm">%</span>
+              <label className="flex items-center gap-2 text-sm"><Checkbox checked={bulkGlass} onCheckedChange={(v) => setBulkGlass(v === true)} /> Även glaspris</label>
+            </>
+          )}
+          <Button type="button" variant={bulkType === "delete" ? "destructive" : "default"} disabled={busy || !bulkType} onClick={handleBulk}>
+            {bulkType === "delete" ? <Trash2 aria-hidden="true" /> : null}{busy ? "Arbetar …" : "Utför"}
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => { setSelected(new Set()); setBulkType(""); }}>Avmarkera</Button>
+        </div>
+      )}
+
       {visible.length === 0 ? (
         <p className="mt-6 border-y border-border py-8 text-muted-foreground">Inga viner matchar.</p>
       ) : (
@@ -240,13 +352,27 @@ function AdminWinesPage() {
           <table className="w-full text-sm">
             <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
+                <th className="w-10 p-3">
+                  <Checkbox
+                    aria-label="Markera alla viner i listan"
+                    checked={allVisibleChosen ? true : someVisibleChosen ? "indeterminate" : false}
+                    onCheckedChange={(v) => toggleAllVisible(v === true)}
+                  />
+                </th>
                 <th className="p-3">Vin</th><th className="p-3">Kategori</th><th className="p-3 text-right">Pris</th>
                 <th className="p-3 text-right">Lager</th><th className="p-3"><span className="sr-only">Åtgärder</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {visible.map((w) => (
-                <tr key={w.id}>
+                <tr key={w.id} className={selected.has(w.id) ? "bg-primary/5" : undefined}>
+                  <td className="w-10 p-3">
+                    <Checkbox
+                      aria-label={`Markera ${w.producer} – ${w.name}`}
+                      checked={selected.has(w.id)}
+                      onCheckedChange={(v) => toggleOne(w.id, v === true)}
+                    />
+                  </td>
                   <td className="p-3">
                     <p className="font-medium">{w.producer} – {w.name}{w.vintage ? ` ${w.vintage}` : ""}</p>
                     <p className="text-xs text-muted-foreground">{[w.region, w.country].filter(Boolean).join(", ")}</p>
