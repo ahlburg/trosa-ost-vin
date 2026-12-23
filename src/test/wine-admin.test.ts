@@ -98,10 +98,11 @@ describe("prisregeln", () => {
     // Inköpspris: utpris, hämtat från databasen.
     const expected: [number, number][] = [
       [23, 120], [99.9, 490], [100, 470], [160, 740], [179, 830], [200, 930], [201, 810], [250, 1000], [300, 1200],
-      [301, 1130], [305.9, 1150], [400, 1500], [401, 1380], [449, 1440], [800, 1880], [801, 2070], [8799, 12070],
+      [301, 1130], [305.9, 1150], [400, 1500], [401, 1380], [449, 1440], [800, 1880], [800.5, 2070], [801, 2070], [8799, 12070],
+      [200.5, 930], [200.99, 930], [300.5, 1210], [400.5, 1510],
     ];
     for (const [purchase, price] of expected) expect(suggestedBottlePrice(purchase), String(purchase)).toBe(price);
-    for (const none of [0, NaN, 200.5, 300.5, 400.5]) expect(suggestedBottlePrice(none)).toBeNull();
+    for (const none of [0, NaN]) expect(suggestedBottlePrice(none)).toBeNull();
   });
   it("följer inköpspriset men behåller ett pris som angetts för hand", async () => {
     const { followPriceRule } = await import("@/lib/wine-admin");
@@ -112,7 +113,8 @@ describe("prisregeln", () => {
     expect(followPriceRule(f("179", "795"), f("189", "795")).bottle_price_inc_vat).toBe("795");
     expect(followPriceRule(f("179", "830"), f("", "830")).bottle_price_inc_vat).toBe("");
   });
-  it("sparar inte ett vin med tomt flaskpris", () => {
+  it("sparar inte ett vin med tomt flaskpris eller priset 0", () => {
     expect(wineInputSchema.safeParse({ ...base, bottle_price_inc_vat: "" }).success).toBe(false);
+    expect(wineInputSchema.safeParse({ ...base, bottle_price_inc_vat: 0 }).success).toBe(false);
   });
 });

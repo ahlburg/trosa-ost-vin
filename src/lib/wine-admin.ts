@@ -47,7 +47,7 @@ export const wineInputSchema = z
     food_pairing_en: optionalText(1000, "Engelsk matpassning är för lång."),
     image_url: optionalText(500, "Bildadressen är för lång."),
     bottle_size_ml: number({ min: 1, max: 20000, int: true }, "Ange flaskstorlek i ml."),
-    bottle_price_inc_vat: number({ min: 0, max: 1000000 }, "Ange pris per flaska."),
+    bottle_price_inc_vat: number({ min: 1, max: 1000000 }, "Ange pris per flaska."),
     by_the_glass: z.boolean(),
     glass_price_inc_vat: optionalNumber({ min: 0, max: 100000 }, "Ange glaspris som ett tal."),
     glass_pour_ml: optionalNumber({ min: 1, max: 1000, int: true }, "Ange glasvolym i ml."),
@@ -107,19 +107,18 @@ export type AdminWine = {
 /**
  * Flaskpris inkl. moms utifrån inköpspris exkl. moms, uppåt till närmaste 10 kr.
  * Samma regler som den uträknade kolumnen utpris_flaska_inkl_moms i tabellen wines. Ändra båda samtidigt.
- * Räknar i heltal så att avrundningen blir exakt. Priser mellan två nivåer (t.ex. 200,50) saknar regel och ger null.
+ * Räknar i heltal så att avrundningen blir exakt. En nivå gäller ända upp till nästa: 200,50 räknas som 200.
  */
 export function suggestedBottlePrice(purchasePrice: number): number | null {
   const ore = Math.round(purchasePrice * 100);
   if (!Number.isFinite(ore) || ore <= 0) return null;
   let hundredths: number; // Pris exkl. moms i hundradels ören.
   if (ore < 10000) hundredths = ore * 390;
-  else if (ore <= 20000) hundredths = ore * 370;
-  else if (ore >= 20100 && ore <= 30000) hundredths = ore * 320;
-  else if (ore >= 30100 && ore <= 40000) hundredths = ore * 300;
-  else if (ore >= 40100 && ore <= 80000) hundredths = (ore + 70000) * 100;
-  else if (ore > 80000) hundredths = (ore + 85000) * 100;
-  else return null;
+  else if (ore < 20100) hundredths = ore * 370;
+  else if (ore < 30100) hundredths = ore * 320;
+  else if (ore < 40100) hundredths = ore * 300;
+  else if (ore <= 80000) hundredths = (ore + 70000) * 100;
+  else hundredths = (ore + 85000) * 100;
   return Math.ceil((hundredths * 125) / 10_000_000) * 10;
 }
 
