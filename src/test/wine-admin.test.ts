@@ -91,3 +91,28 @@ describe("provningars ikon och bilder", () => {
     expect(tastingMediaSchema.safeParse({ emoji: null, imageUrls: Array(7).fill("x") }).success).toBe(false);
   });
 });
+
+describe("prisregeln", () => {
+  it("ger samma utpris som databasens uträknade kolumn", async () => {
+    const { suggestedBottlePrice } = await import("@/lib/wine-admin");
+    // Inköpspris: utpris, hämtat från databasen.
+    const expected: [number, number][] = [
+      [23, 120], [99.9, 490], [100, 470], [160, 740], [179, 830], [200, 930], [201, 810], [250, 1000], [300, 1200],
+      [301, 1130], [305.9, 1150], [400, 1500], [401, 1380], [449, 1440], [800, 1880], [801, 2070], [8799, 12070],
+    ];
+    for (const [purchase, price] of expected) expect(suggestedBottlePrice(purchase), String(purchase)).toBe(price);
+    for (const none of [0, NaN, 200.5, 300.5, 400.5]) expect(suggestedBottlePrice(none)).toBeNull();
+  });
+  it("följer inköpspriset men behåller ett pris som angetts för hand", async () => {
+    const { followPriceRule } = await import("@/lib/wine-admin");
+    const f = (purchase_price_ex_vat: string, bottle_price_inc_vat: string) => ({ purchase_price_ex_vat, bottle_price_inc_vat });
+    expect(followPriceRule(f("", ""), f("179", "")).bottle_price_inc_vat).toBe("830");
+    expect(followPriceRule(f("", "0"), f("179", "0")).bottle_price_inc_vat).toBe("830");
+    expect(followPriceRule(f("17", "90"), f("179,00", "90")).bottle_price_inc_vat).toBe("830");
+    expect(followPriceRule(f("179", "795"), f("189", "795")).bottle_price_inc_vat).toBe("795");
+    expect(followPriceRule(f("179", "830"), f("", "830")).bottle_price_inc_vat).toBe("");
+  });
+  it("sparar inte ett vin med tomt flaskpris", () => {
+    expect(wineInputSchema.safeParse({ ...base, bottle_price_inc_vat: "" }).success).toBe(false);
+  });
+});

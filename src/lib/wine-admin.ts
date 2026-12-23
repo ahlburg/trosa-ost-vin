@@ -14,8 +14,11 @@ const optionalText = (max: number, message: string) =>
     z.string().trim().max(max, message).nullable(),
   );
 
+const parseNumber = (v: string) => (v.trim() === "" ? NaN : Number(v.trim().replace(",", ".")));
+
 const number = (opts: { min?: number; max?: number; int?: boolean }, message: string) =>
-  z.preprocess((v) => (typeof v === "string" ? Number(v.trim().replace(",", ".")) : v), (() => {
+  // Ett tomt fält är inte noll: annars kan ett vin sparas med priset 0 kr.
+  z.preprocess((v) => (typeof v === "string" ? parseNumber(v) : v), (() => {
     let n = z.number(message);
     if (opts.int) n = n.int(message);
     if (opts.min !== undefined) n = n.min(opts.min, message);
@@ -98,6 +101,38 @@ export type AdminWine = {
   utpris_flaska_inkl_moms: number | null;
   yabie_article_name: string | null;
 };
+
+// ---------- Utpris enligt prisregeln ----------
+
+/**
+ * Flaskpris inkl. moms utifrån inköpspris exkl. moms, uppåt till närmaste 10 kr.
+ * Samma regler som den uträknade kolumnen utpris_flaska_inkl_moms i tabellen wines. Ändra båda samtidigt.
+ * Räknar i heltal så att avrundningen blir exakt. Priser mellan två nivåer (t.ex. 200,50) saknar regel och ger null.
+ */
+export function suggestedBottlePrice(purchasePrice: number): number | null {
+  const ore = Math.round(purchasePrice * 100);
+  if (!Number.isFinite(ore) || ore <= 0) return null;
+  let hundredths: number; // Pris exkl. moms i hundradels ören.
+  if (ore < 10000) hundredths = ore * 390;
+  else if (ore <= 20000) hundredths = ore * 370;
+  else if (ore >= 20100 && ore <= 30000) hundredths = ore * 320;
+  else if (ore >= 30100 && ore <= 40000) hundredths = ore * 300;
+  else if (ore >= 40100 && ore <= 80000) hundredths = (ore + 70000) * 100;
+  else if (ore > 80000) hundredths = (ore + 85000) * 100;
+  else return null;
+  return Math.ceil((hundredths * 125) / 10_000_000) * 10;
+}
+
+type PriceFields = { purchase_price_ex_vat: string; bottle_price_inc_vat: string };
+
+/** Fyller i flaskpriset när inköpspriset ändras, men skriver aldrig över ett pris som angetts för hand. */
+export function followPriceRule<T extends PriceFields>(previous: PriceFields, next: T): T {
+  const current = parseNumber(next.bottle_price_inc_vat);
+  const empty = Number.isNaN(current) ? next.bottle_price_inc_vat.trim() === "" : current === 0;
+  if (!empty && current !== suggestedBottlePrice(parseNumber(previous.purchase_price_ex_vat))) return next;
+  const price = suggestedBottlePrice(parseNumber(next.purchase_price_ex_vat));
+  return { ...next, bottle_price_inc_vat: price === null ? "" : String(price) };
+}
 
 export const WINE_IMAGE_BUCKET = "viner";
 export const MAX_WINE_IMAGE_BYTES = 5 * 1024 * 1024;

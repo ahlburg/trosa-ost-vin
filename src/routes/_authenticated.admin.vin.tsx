@@ -6,7 +6,7 @@ import { ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { bulkUpdateWines, deleteWine, listAdminWines, saveWine } from "@/lib/wines-admin.functions";
-import { WINE_CATEGORIES, WINE_VINTAGES, winesToCsv, wineImagePath, wineInputSchema, type AdminWine, type BulkAction } from "@/lib/wine-admin";
+import { followPriceRule, suggestedBottlePrice, WINE_CATEGORIES, WINE_VINTAGES, winesToCsv, wineImagePath, wineInputSchema, type AdminWine, type BulkAction } from "@/lib/wine-admin";
 import { removeWineImageFile, uploadWineImage } from "@/lib/wine-image";
 import { getSupabaseConfig } from "@/integrations/supabase/config";
 import { formatPrice } from "@/lib/wines";
@@ -231,6 +231,13 @@ function AdminWinesPage() {
     setValues((v) => ({ ...v, [key]: value }));
   }
 
+  // Nya viner, och viner som sparats utan pris, får flaskpris enligt prisregeln. Övriga viners pris ändras bara på begäran.
+  const followsRule = !editing?.wine || Number(editing.wine.bottle_price_inc_vat) === 0;
+  function updatePurchase(change: (v: FormValues) => FormValues) {
+    setValues((v) => (followsRule ? followPriceRule(v, change(v)) : change(v)));
+  }
+  const rulePrice = values.purchase_price_ex_vat.trim() ? suggestedBottlePrice(Number(values.purchase_price_ex_vat.replace(",", "."))) : null;
+
   async function refresh() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["admin-wines"] }),
@@ -284,19 +291,19 @@ function AdminWinesPage() {
     }
   }
 
-  const field = (id: string, label: string, input: React.ReactNode, hint?: string) => (
+  const field = (id: string, label: string, input: React.ReactNode, hint?: React.ReactNode) => (
     <div>
       <label className="mb-1.5 block text-sm font-medium" htmlFor={id}>{label}</label>
       {input}
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
-  const text = (key: keyof FormValues & string, label: string, extra: { required?: boolean; inputMode?: "decimal" | "numeric"; hint?: string } = {}) =>
+  const text = (key: keyof FormValues & string, label: string, extra: { required?: boolean; inputMode?: "decimal" | "numeric"; hint?: React.ReactNode } = {}) =>
     field(
       `w-${key}`,
       label + (extra.required ? " *" : ""),
       <Input id={`w-${key}`} value={values[key] as string} inputMode={extra.inputMode}
-        onChange={(e) => set(key, e.target.value as never)} />,
+        onChange={(e) => (key === "purchase_price_ex_vat" ? updatePurchase((v) => ({ ...v, purchase_price_ex_vat: e.target.value })) : set(key, e.target.value as never))} />,
       extra.hint,
     );
 
@@ -436,7 +443,7 @@ function AdminWinesPage() {
             <VingruppenPicker
               key={editing?.id ?? "new"}
               disabled={uploading || busy}
-              onPick={(row) => setValues((v) => mergeFormFields(v, row, !editing?.id))}
+              onPick={(row) => updatePurchase((v) => mergeFormFields(v, row, !editing?.id))}
               onImage={handleImageChosen}
               onError={(message) => toast.error(message)}
             />
@@ -507,7 +514,12 @@ function AdminWinesPage() {
             </div>
 
             <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
-              {text("bottle_price_inc_vat", "Pris per flaska inkl. moms (kr)", { required: true, inputMode: "decimal" })}
+              {text("bottle_price_inc_vat", "Pris per flaska inkl. moms (kr)", {
+                required: true, inputMode: "decimal",
+                hint: rulePrice === null ? undefined : Number(values.bottle_price_inc_vat.replace(",", ".")) === rulePrice ? "Uträknat från inköpspriset. Du kan ändra det." : (
+                  <>Enligt prisregeln: {formatPrice(rulePrice)} kr. <button type="button" className="underline underline-offset-2" onClick={() => set("bottle_price_inc_vat", String(rulePrice))}>Använd</button></>
+                ),
+              })}
               {text("bottle_size_ml", "Flaskstorlek (ml)", { required: true, inputMode: "numeric" })}
               {text("stock_bottles", "Lagersaldo (flaskor)", { required: true, inputMode: "numeric" })}
               {text("purchase_price_ex_vat", "Inköpspris exkl. moms (kr)", { inputMode: "decimal" })}
