@@ -4,14 +4,17 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin-auth";
 import {
+  certainHit,
+  hitImages,
   isVingruppenImage,
   MAX_VINGRUPPEN_IMAGE_BYTES,
+  parseVingruppenGrapes,
   parseVingruppenSearch,
   searchTerms,
   VINGRUPPEN_COLUMNS,
   vingruppenDownloadUrl,
   vingruppenSearchUrl,
-  type VingruppenImage,
+  type VingruppenDetails,
   type VingruppenRow,
 } from "@/lib/vingruppen";
 
@@ -51,11 +54,11 @@ async function fetchVingruppen(url: string): Promise<Response> {
   return response;
 }
 
-/** Letar upp produktbilder på vingruppen.se: först på artikelnummer, annars på vinets namn. */
-export const findVingruppenImages = createServerFn({ method: "GET" })
+/** Letar upp bilder och druvor på vingruppen.se: först på artikelnummer, annars på vinets namn. */
+export const findVingruppenDetails = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.number().int().positive() }))
-  .handler(async ({ data, context }): Promise<VingruppenImage[]> => {
+  .handler(async ({ data, context }): Promise<VingruppenDetails> => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
     const { data: row, error } = await supabase
@@ -67,10 +70,19 @@ export const findVingruppenImages = createServerFn({ method: "GET" })
     for (const query of [row.art_nr, row.namn]) {
       if (!query) continue;
       const response = await fetchVingruppen(vingruppenSearchUrl(query));
-      const images = parseVingruppenSearch(await response.text(), row);
-      if (images.length > 0) return images;
+      const hits = parseVingruppenSearch(await response.text(), row);
+      if (hits.length === 0) continue;
+      const hit = certainHit(hits, row.namn);
+      // Druvorna står bara på vinets egen sida. Går den inte att läsa visas bilderna ändå.
+      const grapes = hit
+        ? await fetchVingruppen(hit.pageUrl)
+            .then((page) => page.text())
+            .then(parseVingruppenGrapes)
+            .catch(() => null)
+        : null;
+      return { images: hitImages(hits), grapes };
     }
-    return [];
+    return { images: [], grapes: null };
   });
 
 /** Hämtar en vald bild via servern, eftersom webbläsaren inte får läsa bilder från en annan webbplats. */

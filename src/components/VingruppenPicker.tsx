@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   downloadVingruppenImage,
-  findVingruppenImages,
+  findVingruppenDetails,
   searchVingruppen,
 } from "@/lib/vingruppen.functions";
 import { searchTerms, type VingruppenImage, type VingruppenRow } from "@/lib/vingruppen";
@@ -16,6 +16,8 @@ type Props = {
   initialQuery?: string;
   disabled: boolean;
   onPick: (row: VingruppenRow) => void;
+  /** Druvorna från vinets sida på vingruppen.se, när de finns där. */
+  onGrapes: (grapes: string) => void;
   /** Laddar upp bilden på samma sätt som en egen fil. */
   onImage: (file: File) => Promise<void>;
   onError: (message: string) => void;
@@ -25,13 +27,20 @@ const message = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
 
 /** Sök i Vingruppens prislista, fyll i vinformuläret och hämta produktbild från vingruppen.se. */
-export function VingruppenPicker({ initialQuery = "", disabled, onPick, onImage, onError }: Props) {
+export function VingruppenPicker({
+  initialQuery = "",
+  disabled,
+  onPick,
+  onGrapes,
+  onImage,
+  onError,
+}: Props) {
   const [query, setQuery] = useState(initialQuery);
   const [settled, setSettled] = useState(initialQuery);
   const [picked, setPicked] = useState<VingruppenRow | null>(null);
   const [fetching, setFetching] = useState<string | null>(null);
   const runSearch = useServerFn(searchVingruppen);
-  const runImages = useServerFn(findVingruppenImages);
+  const runDetails = useServerFn(findVingruppenDetails);
   const runDownload = useServerFn(downloadVingruppenImage);
 
   useEffect(() => {
@@ -47,13 +56,25 @@ export function VingruppenPicker({ initialQuery = "", disabled, onPick, onImage,
     enabled: searchable && !picked,
     staleTime: 5 * 60_000,
   });
-  const images = useQuery({
-    queryKey: ["vingruppen", "images", picked?.id],
-    queryFn: () => runImages({ data: { id: picked!.id } }),
+  const details = useQuery({
+    queryKey: ["vingruppen", "details", picked?.id],
+    queryFn: () => runDetails({ data: { id: picked!.id } }),
     enabled: picked !== null,
     staleTime: 5 * 60_000,
     retry: false,
   });
+
+  const images = details.data?.images;
+  const grapes = details.data?.grapes ?? null;
+
+  // Fyll i druvorna en gång per valt vin, så att de inte kommer tillbaka om fältet töms för hand.
+  const reportGrapes = useRef(onGrapes);
+  useEffect(() => {
+    reportGrapes.current = onGrapes;
+  });
+  useEffect(() => {
+    if (picked && grapes) reportGrapes.current(grapes);
+  }, [picked, grapes]);
 
   async function pickImage(image: VingruppenImage) {
     setFetching(image.imageUrl);
@@ -161,36 +182,43 @@ export function VingruppenPicker({ initialQuery = "", disabled, onPick, onImage,
               Välj ett annat
             </Button>
           </div>
-          {images.isLoading && (
-            <p className="text-muted-foreground">Letar efter bild på vingruppen.se …</p>
+          {details.isLoading && (
+            <p className="text-muted-foreground">Letar efter bild och druvor på vingruppen.se …</p>
           )}
-          {images.isError && (
+          {details.isError && (
             <p className="text-destructive">
-              {message(images.error, "Bilden kunde inte sökas.")}{" "}
+              {message(details.error, "Bild och druvor kunde inte hämtas.")}{" "}
               <button
                 type="button"
                 className="underline underline-offset-2"
-                onClick={() => void images.refetch()}
+                onClick={() => void details.refetch()}
               >
                 Försök igen
               </button>
             </p>
           )}
-          {images.data?.length === 0 && (
+          {details.data && (
+            <p className="text-muted-foreground">
+              {grapes
+                ? `Druvor: ${grapes}`
+                : "Druvor hittades inte på vingruppen.se. Fyll i dem själv."}
+            </p>
+          )}
+          {images?.length === 0 && (
             <p className="text-muted-foreground">
               Ingen bild hittades på vingruppen.se. Ladda upp en egen längre ner.
             </p>
           )}
-          {images.data && images.data.length > 0 && (
+          {images && images.length > 0 && (
             <>
-              {!images.data[0]!.sameArticle && (
+              {!images[0]!.sameArticle && (
                 <p className="text-muted-foreground">
                   Artikelnumret gav ingen träff. Bilderna kommer från en sökning på namnet, så
                   kontrollera att det är rätt vin.
                 </p>
               )}
               <ul className="flex flex-wrap gap-3">
-                {images.data.map((image) => (
+                {images.map((image) => (
                   <li key={image.imageUrl} className="w-32 space-y-1.5">
                     <img
                       src={image.thumbUrl}

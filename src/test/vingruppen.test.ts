@@ -3,6 +3,9 @@ import {
   foldText,
   isVingruppenImage,
   mergeFormFields,
+  certainHit,
+  hitImages,
+  parseVingruppenGrapes,
   parseVingruppenSearch,
   searchTerms,
   toFormFields,
@@ -92,7 +95,7 @@ describe("bilder från vingruppen.se", () => {
       card("rotari-750", `${dir}/liten.jpg`, "Rotari Brut Riserva, 2022", 750, "7567") +
       card("rotari-1500", `${dir}/magnum.jpg`, "Rotari Brut Riserva, 2020", 1500, "7567") +
       card("annat", `${dir}/annat.jpg`, "Ch&#226;teau, 2020", 1500, "999");
-    const images = parseVingruppenSearch(html, row);
+    const images = hitImages(parseVingruppenSearch(html, row));
     expect(images.map((i) => i.imageUrl)).toEqual([
       `https://www.vingruppen.se${dir}/magnum.jpg`,
       `https://www.vingruppen.se${dir}/liten.jpg`,
@@ -102,7 +105,7 @@ describe("bilder från vingruppen.se", () => {
       details: "1500 ml, art.nr 7567",
       pageUrl: "https://www.vingruppen.se/sv/rotari-1500/",
     });
-    const byName = parseVingruppenSearch(html, { ...row, art_nr: null });
+    const byName = hitImages(parseVingruppenSearch(html, { ...row, art_nr: null }));
     expect(byName).toHaveLength(3);
     expect(byName.some((i) => i.title === "Château, 2020" && !i.sameArticle)).toBe(true);
   });
@@ -122,5 +125,29 @@ describe("bilder från vingruppen.se", () => {
     const base = `https://www.vingruppen.se${dir}`;
     expect(vingruppenDownloadUrl(`${base}/a.jpg`)).toBe(`${base}/a.jpg?preset=idvz`);
     expect(vingruppenDownloadUrl(`${base}/a.PNG?x=1`)).toBe(`${base}/a.PNG?preset=idvzp`);
+  });
+  it("tar uppgifter bara från en säker träff, även när bilden saknas", () => {
+    const html = card("a", "/siteassets/saknas.jpg", "Rotari Brut Riserva, 2020", 1500, "7567");
+    const hits = parseVingruppenSearch(html, row);
+    expect(hitImages(hits)).toEqual([]);
+    expect(certainHit(hits, "Något annat")?.sameArticle).toBe(true);
+    const byName = parseVingruppenSearch(html, { ...row, art_nr: "1" });
+    expect(certainHit(byName, "Rotari Brut Riserva")?.pageUrl).toBe(
+      "https://www.vingruppen.se/sv/a/",
+    );
+    expect(certainHit(byName, "Rotari Brut")).toBeNull();
+  });
+  it("läser druvorna utan procentsatser", () => {
+    const page = (g: string) =>
+      `<div> <p class=details><span class=details-bold>Vinmakare</span> Lucio </div> <div> <p class=details><span class=details-bold>Druvor</span> ${g} </div> <div> <p class=details><span class=details-bold>Vingård</span> Druvorna är 100% bra. </div>`;
+    expect(parseVingruppenGrapes(page("Chardonnay 100%%"))).toBe("Chardonnay");
+    expect(
+      parseVingruppenGrapes(page("Cabernet Sauvignon 45%, Merlot 40,5%, 14.5% Petit Verdot")),
+    ).toBe("Cabernet Sauvignon, Merlot, Petit Verdot");
+    expect(parseVingruppenGrapes(page("Riesling 97%, Ospecificerade gröna druvor 3%"))).toBe(
+      "Riesling",
+    );
+    expect(parseVingruppenGrapes(page("List&#225;n Negro"))).toBe("Listán Negro");
+    expect(parseVingruppenGrapes("<p>Druvorna skördas för hand</p>")).toBeNull();
   });
 });

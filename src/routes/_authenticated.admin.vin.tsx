@@ -98,6 +98,8 @@ function AdminWinesPage() {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  // Druvor som fyllts i automatiskt från vingruppen.se.
+  const autoGrapes = useRef("");
   // Filer som laddats upp i den här dialogen men ännu inte sparats. De städas bort vid Avbryt.
   const [pendingUploads, setPendingUploads] = useState<string[]>([]);
 
@@ -189,11 +191,13 @@ function AdminWinesPage() {
 
   function openNew() {
     setValues(EMPTY);
+    autoGrapes.current = "";
     setPendingUploads([]);
     setEditing({});
   }
   function openEdit(wine: AdminWine) {
     setValues(toForm(wine));
+    autoGrapes.current = "";
     setPendingUploads([]);
     setEditing({ id: wine.id, wine });
   }
@@ -443,7 +447,16 @@ function AdminWinesPage() {
             <VingruppenPicker
               key={editing?.id ?? "new"}
               disabled={uploading || busy}
-              onPick={(row) => updatePurchase((v) => mergeFormFields(v, row, !editing?.id))}
+              onPick={(row) => {
+                // Byter man vin i ett nytt formulär ska det förra vinets druvor inte följa med.
+                const previous = autoGrapes.current;
+                autoGrapes.current = "";
+                updatePurchase((v) => ({ ...mergeFormFields(v, row, !editing?.id), grapes: previous && v.grapes === previous ? "" : v.grapes }));
+              }}
+              onGrapes={(grapes) => {
+                autoGrapes.current = grapes;
+                setValues((v) => (v.grapes.trim() ? v : { ...v, grapes }));
+              }}
               onImage={handleImageChosen}
               onError={(message) => toast.error(message)}
             />

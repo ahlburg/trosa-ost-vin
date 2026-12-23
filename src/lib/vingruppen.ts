@@ -166,29 +166,38 @@ export type VingruppenImage = {
   sameArticle: boolean;
 };
 
+/** En träff i sökresultatet. Bilden saknas för vissa viner. */
+export type VingruppenHit = Omit<VingruppenImage, "imageUrl" | "thumbUrl"> & {
+  imageUrl: string | null;
+  thumbUrl: string | null;
+};
+
+export type VingruppenDetails = { images: VingruppenImage[]; grapes: string | null };
+
 const textOf = (html: string) =>
   decodeEntities(html.replace(/<[^>]*>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
 
 /**
- * Läser ut produktbilderna ur Vingruppens sökresultat. Bilder för rätt artikel och rätt
- * flaskstorlek kommer först. Har artikelnumret träff visas bara den artikelns bilder.
+ * Läser ut vinerna ur Vingruppens sökresultat. Rätt artikel och rätt flaskstorlek kommer först.
+ * Har artikelnumret träff tas bara den artikeln med.
  */
 export function parseVingruppenSearch(
   html: string,
   row: Pick<VingruppenRow, "art_nr" | "volym_ml" | "argang">,
-): VingruppenImage[] {
-  const found: (VingruppenImage & { score: number })[] = [];
+): VingruppenHit[] {
+  const found: (VingruppenHit & { score: number })[] = [];
   for (const card of html.match(/<article\b[^>]*\blist-img-item\b[\s\S]*?<\/article>/gi) ?? []) {
     const href = /<a\b[^>]*\bhref="?([^"\s>]+)/i.exec(card)?.[1];
     const src = /\bdata-src="?([^"\s>]+)/i.exec(card)?.[1];
     const title = textOf(/<h4\b[^>]*>([\s\S]*?)<\/h4>/i.exec(card)?.[1] ?? "");
     const page = href ? onVingruppen(decodeEntities(href)) : null;
-    const image = src ? onVingruppen(decodeEntities(src)) : null;
-    if (!page || !image || !isVingruppenImage(image.href)) continue;
-    const thumbUrl = image.href;
-    image.search = "";
+    if (!page) continue;
+    let image = src ? onVingruppen(decodeEntities(src)) : null;
+    if (image && !isVingruppenImage(image.href)) image = null;
+    const thumbUrl = image?.href ?? null;
+    if (image) image.search = "";
     const items = Array.from(card.matchAll(/<li\b[^>]*>([\s\S]*?)(?=<li\b|<\/ul>)/gi), (m) =>
       textOf(m[1] ?? ""),
     );
@@ -201,7 +210,7 @@ export function parseVingruppenSearch(
       (volume && row.volym_ml !== null && parseInt(volume, 10) === row.volym_ml ? 2 : 0) +
       (row.argang && title.includes(row.argang) ? 1 : 0);
     found.push({
-      imageUrl: image.href,
+      imageUrl: image?.href ?? null,
       thumbUrl,
       pageUrl: page.href,
       title,
@@ -212,9 +221,43 @@ export function parseVingruppenSearch(
   }
   found.sort((a, b) => b.score - a.score);
   const relevant = found.some((f) => f.sameArticle) ? found.filter((f) => f.sameArticle) : found;
+  return relevant.map(({ score: _score, ...hit }) => hit);
+}
+
+/** Träffarnas bilder, utan dubbletter. */
+export function hitImages(hits: VingruppenHit[]): VingruppenImage[] {
   const seen = new Set<string>();
-  return relevant
-    .filter((f) => !seen.has(f.imageUrl) && seen.add(f.imageUrl))
-    .slice(0, 6)
-    .map(({ score: _score, ...image }) => image);
+  const images: VingruppenImage[] = [];
+  for (const hit of hits) {
+    if (!hit.imageUrl || !hit.thumbUrl || seen.has(hit.imageUrl)) continue;
+    seen.add(hit.imageUrl);
+    images.push({ ...hit, imageUrl: hit.imageUrl, thumbUrl: hit.thumbUrl });
+  }
+  return images.slice(0, 6);
+}
+
+/** Träffen vars uppgifter säkert gäller vinet: samma artikelnummer, eller exakt samma namn. */
+export function certainHit(hits: VingruppenHit[], name: string): VingruppenHit | null {
+  const wanted = foldText(name).trim();
+  return (
+    hits.find((h) => h.sameArticle) ??
+    hits.find((h) => foldText(h.title.replace(/,\s*\d{4}$/, "")).trim() === wanted) ??
+    null
+  );
+}
+
+/** Druvorna på en produktsida, som i vinlistan: utan procentsatser och åtskilda med komma. */
+export function parseVingruppenGrapes(html: string): string | null {
+  const raw =
+    /<span\b[^>]*\bdetails-bold\b[^>]*>\s*Druv(?:or|a)\s*<\/span>([\s\S]*?)<\/(?:div|p)>/i.exec(
+      html,
+    )?.[1];
+  if (!raw) return null;
+  const grapes = textOf(raw)
+    .replace(/\(?\s*(?:ca\.?\s*)?\d+(?:[.,]\d+)?\s*%+\s*\)?/gi, " ")
+    .split(/[,;]/)
+    .map((g) => g.replace(/\s+/g, " ").replace(/\.$/, "").trim())
+    .filter((g) => g && !/^(ospecificerade|blandade)\b.*\bdruvor$/i.test(g))
+    .join(", ");
+  return grapes && grapes.length <= 300 ? grapes : null;
 }
