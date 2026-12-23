@@ -163,6 +163,76 @@ export type Database = {
         }
         Relationships: []
       }
+      vingruppen_prislista: {
+        Row: {
+          antal_flaskor: number
+          antal_per_kolli: number | null
+          argang: string | null
+          art_nr: string | null
+          ekologiskt: boolean
+          fairtrade: boolean
+          forpackning: string | null
+          id: number
+          kategori: string
+          land: string | null
+          namn: string
+          pris_exkl_moms: number | null
+          prislista_datum: string
+          producent: string
+          region: string | null
+          sida_i_pdf: number | null
+          sok: string | null
+          sortiment: string | null
+          utan_argang: boolean
+          volym_ml: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          antal_flaskor?: number
+          antal_per_kolli?: number | null
+          argang?: string | null
+          art_nr?: string | null
+          ekologiskt?: boolean
+          fairtrade?: boolean
+          forpackning?: string | null
+          id?: never
+          kategori: string
+          land?: string | null
+          namn: string
+          pris_exkl_moms?: number | null
+          prislista_datum: string
+          producent: string
+          region?: string | null
+          sida_i_pdf?: number | null
+          sok?: never
+          sortiment?: string | null
+          utan_argang?: boolean
+          volym_ml?: number | null
+        }
+        Update: {
+          antal_flaskor?: number
+          antal_per_kolli?: number | null
+          argang?: string | null
+          art_nr?: string | null
+          ekologiskt?: boolean
+          fairtrade?: boolean
+          forpackning?: string | null
+          id?: never
+          kategori?: string
+          land?: string | null
+          namn?: string
+          pris_exkl_moms?: number | null
+          prislista_datum?: string
+          producent?: string
+          region?: string | null
+          sida_i_pdf?: number | null
+          sok?: never
+          sortiment?: string | null
+          utan_argang?: boolean
+          volym_ml?: number | null
+        }
+        Relationships: []
+      }
       wines: {
         Row: {
           bottle_margin_pct: number | null

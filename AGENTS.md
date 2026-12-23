@@ -7,3 +7,4 @@
 - Genrebilder: `GenreImage` läser `public/images/`. Håll bilderna åtskilda från bokningsdata.
 - `src/routeTree.gen.ts` genereras av TanStack Router och ska inte redigeras för hand.
 - Hemligheter (till exempel `SUPABASE_SERVICE_ROLE_KEY`) ligger bara i hostingens miljövariabler, aldrig i repot.
+- Vingruppens prislista ligger i tabellen `vingruppen_prislista` (inköpspriser, bara admin får läsa). `art_nr` är inte unikt. Sökning, ifyllning och bildhämtning från vingruppen.se finns i `src/lib/vingruppen.ts`, `src/lib/vingruppen.functions.ts` och `src/components/VingruppenPicker.tsx`. Bildsökningen läser HTML från Vingruppens söksida och kan behöva justeras om de gör om sajten.

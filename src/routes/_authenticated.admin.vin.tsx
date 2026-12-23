@@ -10,6 +10,8 @@ import { WINE_CATEGORIES, WINE_VINTAGES, winesToCsv, wineImagePath, wineInputSch
 import { removeWineImageFile, uploadWineImage } from "@/lib/wine-image";
 import { getSupabaseConfig } from "@/integrations/supabase/config";
 import { formatPrice } from "@/lib/wines";
+import { mergeFormFields } from "@/lib/vingruppen";
+import { VingruppenPicker } from "@/components/VingruppenPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -431,6 +433,13 @@ function AdminWinesPage() {
             <DialogDescription>Fält med * är obligatoriska. Ändringar syns direkt i vinlistan.</DialogDescription>
           </DialogHeader>
           <form className="space-y-5" onSubmit={handleSave}>
+            <VingruppenPicker
+              key={editing?.id ?? "new"}
+              disabled={uploading || busy}
+              onPick={(row) => setValues((v) => mergeFormFields(v, row, !editing?.id))}
+              onImage={handleImageChosen}
+              onError={(message) => toast.error(message)}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               {text("producer", "Producent", { required: true })}
               {text("name", "Namn", { required: true })}
