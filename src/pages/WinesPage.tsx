@@ -44,7 +44,7 @@ function WineCell({ wine, onOpen, showCategory = false }: { wine: WineRow; onOpe
       )}
       <p className="mt-0.5 text-sm text-muted-foreground">{details}</p>
       {origin && <p className="text-sm text-muted-foreground">{origin}</p>}
-      {wine.grapes && <p className="mt-1 text-sm text-muted-foreground">{wine.grapes}</p>}
+      {wine.grapes && <p className="mt-1 text-sm italic text-muted-foreground">{wine.grapes}</p>}
     </>
   );
 }
@@ -83,7 +83,7 @@ function WineDialog({ wine, onClose }: { wine: WineRow | null; onClose: () => vo
                 {wine.grapes && (
                   <div>
                     <h3 className="text-xs uppercase tracking-wider text-muted-foreground">{t.wines.grapes}</h3>
-                    <p>{wine.grapes}</p>
+                    <p className="italic">{wine.grapes}</p>
                   </div>
                 )}
                 {notes && (
