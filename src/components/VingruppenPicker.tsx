@@ -10,6 +10,7 @@ import {
   searchVingruppen,
 } from "@/lib/vingruppen.functions";
 import { searchTerms, type VingruppenImage, type VingruppenRow } from "@/lib/vingruppen";
+import { base64ToFile } from "@/lib/wine-image";
 import { formatPrice } from "@/lib/wines";
 
 type Props = {
@@ -80,8 +81,7 @@ export function VingruppenPicker({
     setFetching(image.imageUrl);
     try {
       const { base64, type } = await runDownload({ data: { url: image.imageUrl } });
-      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-      await onImage(new File([bytes], "vingruppen", { type }));
+      await onImage(base64ToFile(base64, type, "vingruppen"));
     } catch (error) {
       onError(message(error, "Bilden kunde inte hämtas."));
     } finally {

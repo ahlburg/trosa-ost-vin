@@ -11,6 +11,7 @@ import { removeWineImageFile, uploadWineImage } from "@/lib/wine-image";
 import { getSupabaseConfig } from "@/integrations/supabase/config";
 import { formatPrice } from "@/lib/wines";
 import { mergeFormFields } from "@/lib/vingruppen";
+import { SystembolagetImage } from "@/components/SystembolagetImage";
 import { VingruppenPicker } from "@/components/VingruppenPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -524,6 +525,11 @@ function AdminWinesPage() {
                   />
                 </div>
               </div>
+              <SystembolagetImage
+                wine={`${values.producer} ${values.name}`}
+                disabled={uploading || busy}
+                onImage={handleImageChosen}
+              />
             </div>
 
             <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2">
