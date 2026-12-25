@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin-auth";
 import {
+  imageType,
   MAX_SYSTEMBOLAGET_IMAGE_BYTES,
   parseSystembolagetProduct,
   systembolagetPageUrl,
@@ -58,12 +59,11 @@ export const fetchSystembolagetImage = createServerFn({ method: "POST" })
 
     const response = await fetchOnce(imageUrl);
     if (!response.ok) throw new Error(`Bilden kunde inte hämtas (${response.status}).`);
-    const type = (response.headers.get("content-type") ?? "").split(";")[0]!.trim();
-    if (!["image/jpeg", "image/png", "image/webp"].includes(type))
-      throw new Error("Systembolaget.se skickade ingen bild.");
     if (Number(response.headers.get("content-length") ?? 0) > MAX_SYSTEMBOLAGET_IMAGE_BYTES)
       throw new Error("Bilden är för stor.");
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength > MAX_SYSTEMBOLAGET_IMAGE_BYTES) throw new Error("Bilden är för stor.");
+    const type = imageType(new Uint8Array(buffer));
+    if (!type) throw new Error("Systembolaget.se skickade ingen bild.");
     return { title, pageUrl, base64: Buffer.from(buffer).toString("base64"), type };
   });

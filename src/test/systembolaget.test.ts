@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  imageType,
   parseSystembolagetProduct,
   systembolagetPageUrl,
   systembolagetSearchUrl,
@@ -46,6 +47,13 @@ describe("bilder från systembolaget.se", () => {
       expect(
         parseSystembolagetProduct(`<meta property="og:image" content="${src}">`).imageUrl,
       ).toBeNull();
+  });
+  it("känner igen bildformatet på innehållet", () => {
+    const bytes = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
+    expect(imageType(bytes("\x89PNG\r\n\x1a\n...."))).toBe("image/png");
+    expect(imageType(bytes("\xff\xd8\xff\xe0"))).toBe("image/jpeg");
+    expect(imageType(bytes("RIFF1234WEBPVP8 "))).toBe("image/webp");
+    expect(imageType(bytes("<!DOCTYPE html>"))).toBeNull();
   });
   it("söker på producent och namn", () => {
     expect(systembolagetSearchUrl(" Fontanafredda  Barolo ")).toBe(

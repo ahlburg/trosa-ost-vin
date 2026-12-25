@@ -69,3 +69,12 @@ export function parseSystembolagetProduct(html: string): {
     imageUrl: isProductImage ? `${IMAGE_ORIGIN}${image.pathname}` : null,
   };
 }
+
+/** Bildformatet ur filens första byte. Systembolaget anger inte bildformatet i sitt svar. */
+export function imageType(bytes: Uint8Array): string | null {
+  const head = String.fromCharCode(...bytes.subarray(0, 12));
+  if (head.startsWith("\x89PNG\r\n\x1a\n")) return "image/png";
+  if (head.startsWith("\xff\xd8\xff")) return "image/jpeg";
+  if (head.startsWith("RIFF") && head.slice(8) === "WEBP") return "image/webp";
+  return null;
+}
