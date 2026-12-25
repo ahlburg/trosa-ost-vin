@@ -18,6 +18,11 @@ async function shrink(file: File): Promise<Blob> {
   return blob;
 }
 
+/** Gör om en bild som servern har hämtat till en fil som kan laddas upp. */
+export function base64ToFile(base64: string, type: string, name: string): File {
+  return new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], name, { type });
+}
+
 // Returnerar den publika adressen och filnamnet i bucketen.
 export async function uploadWineImage(file: File, folder = ""): Promise<{ url: string; path: string }> {
   if (!ACCEPTED.includes(file.type)) throw new Error("Välj en bild i formatet JPG, PNG eller WebP.");
