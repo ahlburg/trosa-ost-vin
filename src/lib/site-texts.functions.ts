@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "@/lib/admin-auth";
 import { createPublicClient } from "@/lib/public-client";
-import { EDITABLE_PATHS, MENU_PATH, parseMenu, type SiteTextRow } from "@/lib/site-texts";
+import { COMBOS_PATH, EDITABLE_PATHS, MAX_TEXT_LENGTH, MENU_PATH, parseCombos, parseMenu, type SiteTextRow } from "@/lib/site-texts";
 
 // Sparade ändringar av sidtexter. Går något fel används standardtexterna, så sajten fungerar ändå.
 export const listSiteTexts = createServerFn({ method: "GET" }).handler(async (): Promise<SiteTextRow[]> => {
@@ -25,13 +25,16 @@ const key = z.object({
 
 const saveSchema = z
   .object({
-    upserts: z.array(key.extend({ value: z.string().max(5000) })).max(300),
+    upserts: z.array(key.extend({ value: z.string().max(MAX_TEXT_LENGTH) })).max(300),
     deletes: z.array(key).max(300),
   })
   .superRefine((data, ctx) => {
     for (const row of data.upserts) {
       if (row.path === MENU_PATH && !parseMenu(row.value)) {
         ctx.addIssue({ code: "custom", message: "Menyn har ett ogiltigt format." });
+      }
+      if (row.path === COMBOS_PATH && !parseCombos(row.value)) {
+        ctx.addIssue({ code: "custom", message: "Kombinationerna har ett ogiltigt format." });
       }
     }
   });

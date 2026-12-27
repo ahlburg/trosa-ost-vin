@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ComboEditor } from "@/components/ComboEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,6 +47,7 @@ function AdminTextsPage() {
         </nav>
       </div>
       <MenuEditor />
+      <ComboEditor />
       <TextEditor />
     </section>
   );
