@@ -31,6 +31,7 @@ import { Route as AuthenticatedAdminBordRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminProvningarRouteImport } from './routes/_authenticated.admin.provningar'
 import { Route as AuthenticatedAdminTexterRouteImport } from './routes/_authenticated.admin.texter'
 import { Route as AuthenticatedAdminVinRouteImport } from './routes/_authenticated.admin.vin'
+import { Route as AuthenticatedAdminVinlistaPdfRouteImport } from './routes/_authenticated.admin.vinlista-pdf'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -143,6 +144,12 @@ const AuthenticatedAdminVinRoute = AuthenticatedAdminVinRouteImport.update({
   path: '/admin/vin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminVinlistaPdfRoute =
+  AuthenticatedAdminVinlistaPdfRouteImport.update({
+    id: '/admin/vinlista-pdf',
+    path: '/admin/vinlista-pdf',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/admin/texter': typeof AuthenticatedAdminTexterRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
+  '/admin/vinlista-pdf': typeof AuthenticatedAdminVinlistaPdfRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -189,6 +197,7 @@ export interface FileRoutesByTo {
   '/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/admin/texter': typeof AuthenticatedAdminTexterRoute
   '/admin/vin': typeof AuthenticatedAdminVinRoute
+  '/admin/vinlista-pdf': typeof AuthenticatedAdminVinlistaPdfRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -214,6 +223,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/provningar': typeof AuthenticatedAdminProvningarRoute
   '/_authenticated/admin/texter': typeof AuthenticatedAdminTexterRoute
   '/_authenticated/admin/vin': typeof AuthenticatedAdminVinRoute
+  '/_authenticated/admin/vinlista-pdf': typeof AuthenticatedAdminVinlistaPdfRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/admin/provningar'
     | '/admin/texter'
     | '/admin/vin'
+    | '/admin/vinlista-pdf'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/admin/provningar'
     | '/admin/texter'
     | '/admin/vin'
+    | '/admin/vinlista-pdf'
   id:
     | '__root__'
     | '/'
@@ -286,6 +298,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/provningar'
     | '/_authenticated/admin/texter'
     | '/_authenticated/admin/vin'
+    | '/_authenticated/admin/vinlista-pdf'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -465,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVinRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/vinlista-pdf': {
+      id: '/_authenticated/admin/vinlista-pdf'
+      path: '/admin/vinlista-pdf'
+      fullPath: '/admin/vinlista-pdf'
+      preLoaderRoute: typeof AuthenticatedAdminVinlistaPdfRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -473,6 +493,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminProvningarRoute: typeof AuthenticatedAdminProvningarRoute
   AuthenticatedAdminTexterRoute: typeof AuthenticatedAdminTexterRoute
   AuthenticatedAdminVinRoute: typeof AuthenticatedAdminVinRoute
+  AuthenticatedAdminVinlistaPdfRoute: typeof AuthenticatedAdminVinlistaPdfRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -480,6 +501,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminProvningarRoute: AuthenticatedAdminProvningarRoute,
   AuthenticatedAdminTexterRoute: AuthenticatedAdminTexterRoute,
   AuthenticatedAdminVinRoute: AuthenticatedAdminVinRoute,
+  AuthenticatedAdminVinlistaPdfRoute: AuthenticatedAdminVinlistaPdfRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
