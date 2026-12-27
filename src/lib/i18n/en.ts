@@ -190,6 +190,9 @@ export const en: Dict = {
     toastTooMany: "Please choose no more than the number of seats left.",
     toastOk: "Your booking is registered. See you at the tasting!",
     toastFail: "The booking could not be completed. Please try again in a moment.",
+    swishTitle: "Pay with Swish",
+    swishStatus: "Swish payments aren't open yet. You can book your seats as usual.",
+    swishButton: "Pay with Swish – coming soon",
   },
 
   table: {

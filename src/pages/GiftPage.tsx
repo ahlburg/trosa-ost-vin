@@ -2,6 +2,7 @@ import { Gift, MapPin, Wine } from "lucide-react";
 import { useState } from "react";
 
 import { GenreImage } from "@/components/GenreImage";
+import { SwishNotice } from "@/components/SwishNotice";
 import { Button } from "@/components/ui/button";
 import { GIFT_CARD_AMOUNTS } from "@/lib/gift-cards";
 import { useT } from "@/lib/i18n";
@@ -55,13 +56,7 @@ export function GiftPage() {
             );
           })}
         </div>
-        <div className="mt-12 border-y border-border py-6 text-center">
-          <h2 className="text-2xl text-primary">{t.gift.swishTitle}</h2>
-          <p role="status" id="swish-status" className="mt-3 text-muted-foreground">{t.gift.swishStatus}</p>
-          <Button type="button" size="lg" disabled aria-describedby="swish-status" className="mt-5">
-            {t.gift.swishButton}
-          </Button>
-        </div>
+        <SwishNotice title={t.gift.swishTitle} status={t.gift.swishStatus} button={t.gift.swishButton} />
       </section>
     </>
   );
