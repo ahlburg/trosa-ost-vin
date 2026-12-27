@@ -9,6 +9,9 @@ export type TextField = { path: string; label: string; long?: boolean };
 export type TextGroup = { title: string; hint?: string; fields: TextField[] };
 
 export const MENU_PATH = "menuPage.sections";
+export const COMBOS_PATH = "menuPage.combos";
+/** Längsta text som får sparas per rad i site_texts. */
+export const MAX_TEXT_LENGTH = 5000;
 
 export const TEXT_GROUPS: TextGroup[] = [
   {
@@ -27,11 +30,13 @@ export const TEXT_GROUPS: TextGroup[] = [
     ],
   },
   {
-    title: "Menysidan (text ovanför menyn)",
-    hint: "Själva menyn med rätter och priser ändrar du i menyredigeraren ovan.",
+    title: "Menysidan (rubriker och inledningar)",
+    hint: "Rätter, priser och kombinationer ändrar du i redigerarna ovan.",
     fields: [
       { path: "menuPage.h1", label: "Rubrik" },
       { path: "menuPage.intro", label: "Inledning", long: true },
+      { path: "menuPage.combosTitle", label: "Ost- och vinkombinationer – rubrik" },
+      { path: "menuPage.combosIntro", label: "Ost- och vinkombinationer – inledning", long: true },
     ],
   },
   {
@@ -109,6 +114,7 @@ export const TEXT_GROUPS: TextGroup[] = [
 
 export const EDITABLE_PATHS: ReadonlySet<string> = new Set([
   MENU_PATH,
+  COMBOS_PATH,
   ...TEXT_GROUPS.flatMap((g) => g.fields.map((f) => f.path)),
 ]);
 
@@ -137,6 +143,40 @@ export function parseMenu(json: string): MenuSection[] | null {
   }
 }
 
+/** En ost, vinet den matchas med och en valfri rad om varför de passar ihop. */
+export type ComboPair = { cheese: string; wine: string; note: string };
+/** En kombination består alltid av tre par. Priset är valfritt. */
+export type Combo = { title: string; description: string; price: string; pairs: ComboPair[] };
+export const COMBO_PAIRS = 3;
+
+export function emptyCombo(): Combo {
+  return { title: "", description: "", price: "", pairs: Array.from({ length: COMBO_PAIRS }, () => ({ cheese: "", wine: "", note: "" })) };
+}
+
+/** Kontrollerar att en JSON-text är giltiga kombinationer med tre ifyllda par. Returnerar null annars. */
+export function parseCombos(json: string): Combo[] | null {
+  try {
+    const data: unknown = JSON.parse(json);
+    if (!Array.isArray(data)) return null;
+    const combos: Combo[] = [];
+    for (const raw of data) {
+      const c = raw as Partial<Record<keyof Combo, unknown>> | null;
+      if (typeof c?.title !== "string" || !c.title.trim() || typeof c.description !== "string" || typeof c.price !== "string") return null;
+      if (!Array.isArray(c.pairs) || c.pairs.length !== COMBO_PAIRS) return null;
+      const pairs: ComboPair[] = [];
+      for (const rawPair of c.pairs) {
+        const p = rawPair as Partial<Record<keyof ComboPair, unknown>> | null;
+        if (typeof p?.cheese !== "string" || !p.cheese.trim() || typeof p.wine !== "string" || !p.wine.trim() || typeof p.note !== "string") return null;
+        pairs.push({ cheese: p.cheese, wine: p.wine, note: p.note });
+      }
+      combos.push({ title: c.title, description: c.description, price: c.price, pairs });
+    }
+    return combos;
+  } catch {
+    return null;
+  }
+}
+
 function getAt(obj: unknown, segs: string[]): unknown {
   let cur: unknown = obj;
   for (const seg of segs) {
@@ -158,6 +198,7 @@ function setAt<T>(obj: T, segs: string[], value: unknown): T {
 /** Standardtexten för ett fält (utan ändringar). */
 export function defaultValue(base: Dict, path: string): string {
   if (path === MENU_PATH) return JSON.stringify(base.menuPage.sections);
+  if (path === COMBOS_PATH) return JSON.stringify(base.menuPage.combos);
   const v = getAt(base, path.split("."));
   return typeof v === "string" ? v : "";
 }
@@ -170,6 +211,11 @@ export function applyOverrides(base: Dict, locale: Locale, rows: readonly SiteTe
     if (row.path === MENU_PATH) {
       const menu = parseMenu(row.value);
       if (menu) result = setAt(result, row.path.split("."), menu);
+      continue;
+    }
+    if (row.path === COMBOS_PATH) {
+      const combos = parseCombos(row.value);
+      if (combos) result = setAt(result, row.path.split("."), combos);
       continue;
     }
     const segs = row.path.split(".");

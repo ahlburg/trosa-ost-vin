@@ -82,6 +82,9 @@ export const en: Dict = {
         ],
       },
     ],
+    combosTitle: "Cheese & wine pairings",
+    combosIntro: "Three cheeses and three wines, chosen to go together.",
+    combos: [],
   },
 
   about: {

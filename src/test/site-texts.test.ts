@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { dictionaries } from "@/lib/i18n";
-import { MENU_PATH, applyOverrides, defaultValue, parseMenu } from "@/lib/site-texts";
+import { COMBOS_PATH, MENU_PATH, applyOverrides, defaultValue, emptyCombo, parseCombos, parseMenu } from "@/lib/site-texts";
 
 describe("site-texts", () => {
   const sv = dictionaries.sv;
@@ -37,5 +37,18 @@ describe("site-texts", () => {
   it("defaultValue ger standardtexten", () => {
     expect(defaultValue(sv, "home.columns.0.0")).toBe("Ostdisken");
     expect(JSON.parse(defaultValue(sv, MENU_PATH))).toEqual(sv.menuPage.sections);
+  });
+
+  it("kräver tre ostar och tre viner i en kombination", () => {
+    const pair = { cheese: "Ost", wine: "Vin", note: "" };
+    const combo = { title: "Klassikern", description: "", price: "295", pairs: [pair, pair, pair] };
+    expect(parseCombos(JSON.stringify([combo]))).toEqual([combo]);
+    expect(parseCombos(JSON.stringify([{ ...combo, pairs: [pair, pair] }]))).toBeNull();
+    expect(parseCombos(JSON.stringify([{ ...combo, pairs: [pair, pair, { ...pair, wine: " " }] }]))).toBeNull();
+    expect(parseCombos(JSON.stringify([emptyCombo()]))).toBeNull();
+    expect(parseCombos("[null]")).toBeNull();
+    const t = applyOverrides(sv, "sv", [{ locale: "sv", path: COMBOS_PATH, value: JSON.stringify([combo]) }]);
+    expect(t.menuPage.combos).toEqual([combo]);
+    expect(sv.menuPage.combos).toEqual([]);
   });
 });

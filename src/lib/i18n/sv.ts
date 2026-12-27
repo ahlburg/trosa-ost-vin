@@ -1,3 +1,5 @@
+import type { Combo } from "@/lib/site-texts";
+
 // Svenska texter för den publika sajten. Engelska motsvarigheter finns i en.ts (samma form).
 export const sv = {
   locale: "sv" as "sv" | "en",
@@ -80,6 +82,9 @@ export const sv = {
         ],
       },
     ] as { title: string; subtitle: string; items: string[][] }[],
+    combosTitle: "Ost & vin i kombination",
+    combosIntro: "Tre ostar och tre viner, utvalda för att passa ihop.",
+    combos: [] as Combo[],
   },
 
   about: {
