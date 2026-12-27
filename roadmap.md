@@ -4,6 +4,8 @@
 
 - [x] Presentkortssidan erbjuder de fasta beloppen 300, 500 och 1 000 kr, bekräftade av användaren; 500 kr är förvalt.
 - [x] Förbered presentkortssidan för Swish i stället för Stripe; visa tydligt att betalning ännu inte är öppen.
+- [x] Förbered provningssidan för Swish på samma sätt som presentkorten (avstängd knapp).
+- [ ] Swish för provningar: lägg till pris per plats på provningarna och betalstatus på bokningarna när avtalet finns.
 - [ ] Skaffa Swish Handel via banken – användaren har inget Swishavtal ännu; krävs innan automatiska webbetalningar kan öppnas.
 - [ ] Koppla Swish efter att bankavtalet är klart och nödvändiga anslutningsuppgifter finns; kontrollera kompatibel säker anslutning innan integration väljs.
 - [x] Bekräfta presentkortsbeloppen innan köp öppnas: 300, 500 och 1 000 kr är godkända fasta belopp.

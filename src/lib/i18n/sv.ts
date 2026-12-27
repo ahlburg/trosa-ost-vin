@@ -176,6 +176,9 @@ export const sv = {
     toastTooMany: "Välj högst det antal lediga platser som finns kvar.",
     toastOk: "Din bokning är registrerad. Vi ses på provningen!",
     toastFail: "Bokningen kunde inte genomföras. Försök igen om en liten stund.",
+    swishTitle: "Betala med Swish",
+    swishStatus: "Betalning med Swish är inte öppen ännu. Du kan boka dina platser som vanligt.",
+    swishButton: "Betala med Swish – kommer snart",
   },
 
   table: {

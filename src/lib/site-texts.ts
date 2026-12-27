@@ -49,6 +49,9 @@ export const TEXT_GROUPS: TextGroup[] = [
       { path: "tastings.lead", label: "Inledning", long: true },
       { path: "tastings.noneTitle", label: "Rubrik när inga provningar finns" },
       { path: "tastings.noneText", label: "Text när inga provningar finns", long: true },
+      { path: "tastings.swishTitle", label: "Swish – rubrik" },
+      { path: "tastings.swishStatus", label: "Swish – text", long: true },
+      { path: "tastings.swishButton", label: "Swish – knapptext" },
     ],
   },
   {

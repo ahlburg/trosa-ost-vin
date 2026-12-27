@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useLocale, useT } from "@/lib/i18n";
 import type { Dict } from "@/lib/i18n/sv";
 import { GenreImage } from "@/components/GenreImage";
+import { SwishNotice } from "@/components/SwishNotice";
 
 export const tastingsQuery = queryOptions({
   queryKey: ["upcoming-tastings"],
@@ -180,6 +181,9 @@ export function TastingsPage() {
               );
             })}
           </div>
+        )}
+        {tastings.length > 0 && (
+          <SwishNotice title={t.tastings.swishTitle} status={t.tastings.swishStatus} button={t.tastings.swishButton} />
         )}
       </section>
     </>
