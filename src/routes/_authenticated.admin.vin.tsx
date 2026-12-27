@@ -320,10 +320,11 @@ function AdminWinesPage() {
         <div>
           <p className="text-sm uppercase tracking-[0.25em] text-muted-foreground">Administration</p>
           <h1 className="mt-2 text-4xl text-primary md:text-5xl">Hantera viner</h1>
-          <nav className="mt-3 flex gap-4 text-sm">
+          <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             <Link to="/admin/provningar" className="text-muted-foreground underline underline-offset-2">Provningar och bokningar</Link>
             <Link to="/admin/bord" className="text-muted-foreground underline underline-offset-2">Bordsbokningar</Link>
             <Link to="/vinlista" className="text-muted-foreground underline underline-offset-2">Visa vinlistan</Link>
+            <Link to="/admin/vinlista-pdf" className="text-muted-foreground underline underline-offset-2">Skriv ut vinlistan</Link>
           </nav>
         </div>
         <Button type="button" onClick={openNew}><Plus aria-hidden="true" /> Nytt vin</Button>
