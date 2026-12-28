@@ -97,7 +97,7 @@ export function TastingsPage() {
   return (
     <>
       <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 py-10 md:py-12">
+        <div className="mx-auto max-w-4xl px-6 py-10 md:py-12">
           <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">{t.tastings.eyebrow}</p>
           <h1 className="max-w-3xl text-4xl text-primary md:text-5xl">{t.tastings.h1}</h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t.tastings.lead}</p>
@@ -105,7 +105,7 @@ export function TastingsPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-10 md:py-12">
+      <section className="mx-auto max-w-4xl px-6 py-10 md:py-12">
         {tastings.length === 0 ? (
           <div className="border-y border-border py-14 text-center">
             <h2 className="text-3xl text-primary">{t.tastings.noneTitle}</h2>

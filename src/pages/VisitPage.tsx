@@ -12,7 +12,7 @@ export function VisitPage() {
   })}`;
   return (
     <section className="mx-auto grid max-w-4xl gap-x-12 gap-y-8 px-6 py-12 md:grid-cols-2 md:py-14">
-      <h1 className="text-5xl text-primary md:col-span-2 md:text-7xl">{t.visit.h1}</h1>
+      <h1 className="text-4xl text-primary md:col-span-2 md:text-5xl">{t.visit.h1}</h1>
       <GenreImage subject="bistro" className="md:col-span-2" />
       <div>
         <p className="text-lg">Östra Långgatan 26<br />619 30 Trosa</p>
