@@ -116,7 +116,7 @@ export function BookTablePage() {
 
   if (confirmed) {
     return (
-      <section className="mx-auto max-w-3xl px-6 py-12 md:py-14">
+      <section className="mx-auto max-w-4xl px-6 py-12 md:py-14">
         <div role="status" className="border border-primary bg-card p-8 md:p-10">
           <h1 className="text-4xl text-primary md:text-5xl">{t.table.thanks}</h1>
           <p className="mt-5 text-lg">
@@ -138,7 +138,7 @@ export function BookTablePage() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-10 md:py-12">
+    <section className="mx-auto max-w-4xl px-6 py-10 md:py-12">
       <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">{t.table.address}</p>
       <h1 className="text-4xl text-primary md:text-5xl">{t.table.h1}</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
