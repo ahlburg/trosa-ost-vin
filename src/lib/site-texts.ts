@@ -62,7 +62,6 @@ export const TEXT_GROUPS: TextGroup[] = [
   {
     title: "Presentkort",
     fields: [
-      { path: "gift.eyebrow", label: "Liten text ovanför rubriken" },
       { path: "gift.h1", label: "Rubrik" },
       { path: "gift.lead", label: "Inledning", long: true },
       { path: "gift.chooseAmount", label: "Rubrik för beloppsval" },

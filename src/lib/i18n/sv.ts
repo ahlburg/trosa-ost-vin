@@ -95,7 +95,6 @@ export const sv = {
   },
 
   gift: {
-    eyebrow: "En gåva att dela",
     h1: "Presentkort",
     lead: "Ge bort en kväll med handplockade ostar, goda viner och trevligt sällskap i Trosa.",
     chooseAmount: "Välj presentkortsbelopp",

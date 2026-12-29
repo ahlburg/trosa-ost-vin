@@ -95,7 +95,6 @@ export const en: Dict = {
   },
 
   gift: {
-    eyebrow: "A gift to share",
     h1: "Gift cards",
     lead: "Give an evening of handpicked cheeses, good wines and pleasant company in Trosa.",
     chooseAmount: "Choose a gift card amount",
