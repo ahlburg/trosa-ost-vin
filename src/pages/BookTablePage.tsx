@@ -139,7 +139,6 @@ export function BookTablePage() {
 
   return (
     <section className="mx-auto max-w-4xl px-6 py-10 md:py-12">
-      <p className="mb-4 text-sm uppercase tracking-[0.3em] text-muted-foreground">{t.table.address}</p>
       <h1 className="text-4xl text-primary md:text-5xl">{t.table.h1}</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
         {t.table.leadBefore}

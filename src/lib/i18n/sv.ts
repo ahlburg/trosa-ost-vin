@@ -159,7 +159,6 @@ export const sv = {
   },
 
   tastings: {
-    eyebrow: "Ost & vin · Trosa",
     h1: "Kommande provningar",
     lead: "En kväll med utvalda ostar, passande viner och berättelserna bakom dem. Välj en provning och boka dina platser direkt.",
     noneTitle: "Nya datum är på väg",
@@ -186,7 +185,6 @@ export const sv = {
   },
 
   table: {
-    address: "Östra Långgatan 26, Trosa",
     h1: "Boka bord",
     leadBefore: "Boka bord för 1–6 personer under våra öppettider. För större sällskap, ring oss på ",
     leadAfter: ". Vi sparar alltid plats för drop-in vid baren.",

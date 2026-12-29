@@ -49,7 +49,6 @@ export const TEXT_GROUPS: TextGroup[] = [
   {
     title: "Provningar",
     fields: [
-      { path: "tastings.eyebrow", label: "Liten text ovanför rubriken" },
       { path: "tastings.h1", label: "Rubrik" },
       { path: "tastings.lead", label: "Inledning", long: true },
       { path: "tastings.noneTitle", label: "Rubrik när inga provningar finns" },

@@ -171,7 +171,6 @@ export const en: Dict = {
   },
 
   tastings: {
-    eyebrow: "Cheese & wine · Trosa",
     h1: "Upcoming tastings",
     lead: "An evening of selected cheeses, matching wines and the stories behind them. Choose a tasting and book your seats right away.",
     noneTitle: "New dates are on the way",
@@ -198,7 +197,6 @@ export const en: Dict = {
   },
 
   table: {
-    address: "Östra Långgatan 26, Trosa",
     h1: "Book a table",
     leadBefore: "Book a table for 1–6 guests during our opening hours. For larger groups, please call us on ",
     leadAfter: ". We always keep room for drop-ins at the bar.",
